@@ -89,7 +89,7 @@ function xs({lv:level}){
   }
   return el(z.Fragment,null,
     el("div",{className:"label"},"STUFE "+(level+1),el("span",null,"Aufgabe "+(index+1)+" / "+tasks.length)),
-    el("h2",null,Qm[level]),el("p",null,["Lies ab, wie viel gefärbt ist. Ein Streifen entspricht einem Ganzen.","Färbe das Ergebnis und trage es ein. Ein Streifen entspricht einem Ganzen.","Berechne das Ergebnis und kürze vollständig."][level]),
+    el("h2",null,Qm[level]),el("p",null,["Lies ab, wie viel gefärbt ist. Ein Streifen entspricht einem Ganzen.","Färbe das Ergebnis und trage es ein. Ein Streifen entspricht einem Ganzen. Du kannst deinen Bruch gekürzt oder ungekürzt eintragen.","Berechne das Ergebnis und kürze vollständig."][level]),
     mixed?mixedExercise(task,level):level===0?el(Vs,{t:task}):el(Rm,{t:task}),
     mixed && level===0 && strips(task,false,marks,setMarks),
     el("fieldset",{disabled:solved,onChange:()=>report("")},
