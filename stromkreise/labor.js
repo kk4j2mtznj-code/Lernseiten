@@ -5,7 +5,7 @@ const stations=[
  ['Zwei Schalter','Wann geht das Licht an?','Ein geschlossener Schalter verbindet zwei Kontakte. Ein offener Schalter lässt eine Lücke. Untersuche, was zwei Schalter zusammen bewirken.','Schalterlabor','S. 100–102'],
  ['Zwei Lampen','Eine Lampe fällt aus','Die beiden Glühlampen sind gleich. In der Reihenschaltung liegen sie hintereinander. In der Parallelschaltung hat jede Lampe einen eigenen Zweig.','Lampenvergleich','S. 103'],
  ['Elektromagnet','Ein Kran mit Magnetkraft','Ein aufgewickelter Draht heißt Spule. Fließt Strom durch die Spule, wirkt sie wie ein Magnet. Auf dem Schrottplatz kann ein Kran so Eisen anheben.','Magnetkran','S. 106–107'],
- ['Freies Labor','Baue deine eigene Schaltung','Jetzt entscheidest du selbst, wo Batterie, Lampen und Kabel liegen. Im PhET-Labor kannst du zwischen echten Bauteilen als Bild und Schaltzeichen wechseln.','PhET · Gleichstrom','Freies Bauen'],
+ ['Freies Labor','Baue deine eigene Schaltung','Jetzt entscheidest du selbst, wo Batterie, Lampen und Kabel liegen. Lege eigene Kabel, ergänze Bauteile und teste deine Idee.','3D-Baulabor','Freies Bauen'],
  ['Üben','Prüfe dein Wissen','Wähle ein Niveau. Löse die Aufgaben und prüfe deine Antworten.','Training','Drei Niveaus'],
  ['Exit-Ticket','Was kannst du schon?','Beantworte fünf Fragen. Jede richtige Antwort gibt einen Punkt. Du kannst das Ticket wiederholen.','Exit-Ticket','5 Punkte']
 ];
@@ -132,10 +132,11 @@ async function submitTicket(btn){
  try{const r=await fetch('https://physik-8a-stromkreise-exit.jnwbr.chatgpt.site/abgabe',{method:'POST',body:new URLSearchParams({versuch:attempt.id,punkte:attempt.bits})});
  if(!r.ok||await r.text()!=='gespeichert')throw Error();btn.textContent='✓ Anonym abgegeben'}catch{btn.disabled=false;btn.textContent='Abgabe fehlgeschlagen · Erneut versuchen'}
 }
-function draw(){[build,plans,switchLab,lampLab,magnet,freeLab,quiz,quiz][page]()}
+function draw(){[build,plans,switchLab,lampLab,magnet,freeLab,quiz,quiz][page]();if(page<=5 && typeof showBench==='function')showBench()}
 function activate(action,el){
  if(action==='send'){submitTicket(el);return}
  if(action==='load'){$('#framebox').insertAdjacentHTML('beforebegin','<iframe allowfullscreen title="PhET – Stromkreise schalten" src="'+phet+'"></iframe>');el.remove();return}
+ if(typeof benchAction==='function' && benchAction(action)){draw();return}
  if(action.startsWith('port'))connect(Number(action.slice(4)));
  else if(action==='undo'){wires.pop();selected=null;message=''}
  else if(action==='reset'){wires=[];selected=null;message=''}
