@@ -53,18 +53,28 @@ function connect(i){
 }
 const iconData=[
  ['Leitung',path('M10 24H90')],['Batterie',path('M10 24h34m10 0h36M44 7v34m10-26v18')],['Glühlampe',path('M4 24h22m48 0h22')+lamp(50,24,false)],['Schalter',path('M5 30h18m48 0h24')+lever(23,30,false)],['Taster',path('M5 30h22m45 0h23M27 30l45 -12m-23 6v-13m-9 0h18')],['Motor',path('M6 24h22m44 0h22')+circle(50,24,22,'white')+txt(50,30,'M')],['Klingel',path('M4 32h32v-8h-7a21 21 0 0 1 42 0h-7v8h32')],['Generator',path('M6 24h22m44 0h22')+circle(50,24,22,'white')+txt(50,30,'G')],['Solarzelle',path('M4 28h40m10 0h42M44 12v32m10-25v18M20 3l12 10m-7-1 7 1-2-7m7-5 10 8m-7-1 7 1-2-7',undefined,2)],['Leuchtdiode',path('M4 30h34l0 -13 21 13-21 12v-12m22-13v25m0-12h34M61 14l10-9m-6 0h6v6m4 10 10-9m-6 0h6v6',undefined,2)]];
+function switchTarget(action,label,pressed,x,y,width,height,art){
+ return '<g role="button" class="terminal" tabindex="0" data-act="'+action+'" aria-label="'+label+'" aria-pressed="'+pressed+'">'+art+'<rect x="'+x+'" y="'+y+'" width="'+width+'" height="'+height+'" fill="transparent"/></g>';
+}
+function tapLever(x,y,on,action,label){
+ return switchTarget(action,label,on,x-16,y-37,80,62,lever(x,y,on));
+}
+function changeover(x,end,state,action,label){
+ const art=path('M'+x+' 193L'+end+' '+(state?209:139),'#af571f')+circle(end,139,3,'#39463d')+circle(end,209,3,'#39463d');
+ return switchTarget(action,label+' · '+(state?'unten':'oben'),state,Math.min(x,end)-14,126,82,96,art);
+}
 function plans(){
- let schematic=cell()+path('M70 46h136m48 0h180v147H70')+lever(206,46,planSwitch)+lamp(350,193,planSwitch);
- let physical=path('M137 166C55 211 32 50 177 62M225 62C365 6 488 36 421 133M421 181C455 238 251 227 197 166','#8a5a36')+'<rect x="127" y="145" width="81" height="43" rx="7" fill="#ffba78"/>'+txt(166,173,'+    −')+lever(177,62,planSwitch)+lamp(421,157,planSwitch)+txt(169,214,'Batterie')+txt(203,103,'Schalter')+txt(421,100,'Lampe');
- lab.innerHTML=mission('Schließe den Schalter. Wechsle die Ansicht. Finde Batterie, Lampe und Schalter in beiden Bildern.')+tabs(['Aufbau','Schaltplan'],+plan)+svg(plan?schematic:physical,plan?'Schaltplan':'Versuchsaufbau')+controls(button('switch','Schalter '+(planSwitch?'öffnen':'schließen')))+status(planSwitch?'Geschlossen · Die Lampe leuchtet.':'Offen · Die Lampe ist aus.');
+ let schematic=cell()+path('M70 46h136m48 0h180v147H70')+tapLever(206,46,planSwitch,'switch','Schalter')+lamp(350,193,planSwitch);
+ let physical=path('M137 166C55 211 32 50 177 62M225 62C365 6 488 36 421 133M421 181C455 238 251 227 197 166','#8a5a36')+'<rect x="127" y="145" width="81" height="43" rx="7" fill="#ffba78"/>'+txt(166,173,'+    −')+tapLever(177,62,planSwitch,'switch','Schalter')+lamp(421,157,planSwitch)+txt(169,214,'Batterie')+txt(203,103,'Schalter')+txt(421,100,'Lampe');
+ lab.innerHTML=mission('Tippe auf den Schalter im Bild. Wechsle die Ansicht. Finde Batterie, Lampe und Schalter in beiden Bildern.')+tabs(['Aufbau','Schaltplan'],+plan)+svg(plan?schematic:physical,plan?'Schaltplan':'Versuchsaufbau')+controls(button('switch','Schalter '+(planSwitch?'öffnen':'schließen')))+status(planSwitch?'Geschlossen · Die Lampe leuchtet.':'Offen · Die Lampe ist aus.');
  learn.innerHTML=note('Beginne an einem Batteriepol. Zeichne Kabel als gerade Linien und Ecken im rechten Winkel. Setze Bauteile auf gerade Stücke. Markiere verbundene Abzweige mit einem Punkt.','So zeichnest du selbst')+'<details><summary>Die Schaltzeichen aus dem Buch</summary><div class="cards">'+iconData.map(([s,g])=>'<div><svg viewBox="0 -3 100 54" aria-hidden="true">'+g+'</svg><b>'+s+'</b></div>').join('')+'</div><p>Ein Taster schließt den Weg hier nur so lange, wie du ihn drückst. Ein Schalter bleibt in seiner Stellung.</p></details>';
 }
 function switchLab(){
  const [a,b]=switches,on=[a&&b,a||b,a===b][mode];
  let g=cell()+path('M70 46H460V193')+lamp(318,46,on);
- if(mode===0)g+=path('M70 193h83m48 0h95m48 0H460')+lever(153,193,a)+lever(296,193,b)+txt(177,224,'S1')+txt(320,224,'S2');
- if(mode===1)g+=path('M70 193h99V128h70m48 0h91v65h82M169 193h70m48 0h91')+lever(239,128,a)+lever(239,193,b)+circle(169,193,3,'#39463d')+circle(378,193,3,'#39463d')+txt(211,116,'S1')+txt(211,183,'S2');
- if(mode===2){g+=path('M70 193h85m53 -54h113m-113 70h113m53 -16h86')+path('M155 193L208 '+(a?209:139)+'M374 193L321 '+(b?209:139),'#af571f');for(let x of [208,321])for(let y of [139,209])g+=circle(x,y,3,'#39463d');g+=txt(155,226,'S1')+txt(374,226,'S2')}
+ if(mode===0)g+=path('M70 193h83m48 0h95m48 0H460')+tapLever(153,193,a,'s0','Schalter S1')+tapLever(296,193,b,'s1','Schalter S2')+txt(177,224,'S1')+txt(320,224,'S2');
+ if(mode===1)g+=path('M70 193h99V128h70m48 0h91v65h82M169 193h70m48 0h91')+tapLever(239,128,a,'s0','Schalter S1')+tapLever(239,193,b,'s1','Schalter S2')+circle(169,193,3,'#39463d')+circle(378,193,3,'#39463d')+txt(211,116,'S1')+txt(211,183,'S2');
+ if(mode===2){g+=path('M70 193h85m53 -54h113m-113 70h113m53 -16h86')+changeover(155,208,a,'s0','Umschalter S1')+changeover(374,321,b,'s1','Umschalter S2');g+=txt(155,226,'S1')+txt(374,226,'S2')}
  let examples=['Beispiel Waschmaschine: Start ist nur möglich, wenn die Tür zu ist und der Startschalter betätigt wird.','Beispiel Klingel: An der Haustür und an der Wohnungstür gibt es je einen Taster. Jeder kann dieselbe Klingel auslösen. Im Modell zeigt die Lampe das Signal.','Beispiel Flur: Am Eingang schaltest du das Licht ein. Am anderen Ende schaltest du es wieder aus.'];
  lab.innerHTML=mission(['Schließe erst S1, dann S2. Öffne S1 wieder. Wann leuchtet die Lampe?','Schließe nur S2. Schließe dann auch S1. Was passiert, wenn beide geschlossen sind?','Schalte das Licht mit S1 um. Schalte es jetzt mit S2 zurück. Verfolge beide Verbindungswege.'][mode])+tabs(['UND','ODER','Wechsel'],mode)+svg(g,'Schaltplan mit zwei bedienbaren Schaltern')+controls(...switches.map((v,i)=>button('s'+i,'S'+(i+1)+' · '+(mode===2?(v?'unten':'oben'):(v?'geschlossen':'offen')),v)))+status(on?'Die Lampe leuchtet.':'Die Lampe ist aus.');
  learn.innerHTML=note(['Beide Schalter liegen auf demselben Weg. Beide müssen geschlossen sein.','Jeder Schalter liegt in einem eigenen Zweig. Ein geschlossener Schalter genügt. Beide zusammen gehen auch.','Jeder Umschalter wählt einen von zwei Wegen. Wählen beide denselben Weg, leuchtet die Lampe.'][mode])+ '<p>'+examples[mode]+'</p>';
@@ -78,7 +88,7 @@ function lampLab(){
  learn.innerHTML=note(parallel?'Jede Lampe hat einen eigenen Weg zur Batterie und zurück. Fehlt L1, ist der Weg durch L2 immer noch geschlossen. So können Lampen in verschiedenen Zimmern unabhängig leuchten.':'Es gibt nur einen Weg. Fehlt eine Lampe, hat dieser Weg eine Lücke. Dann bleiben beide Lampen dunkel.');
 }
 function magnet(){
- let g=cell()+path('M70 46h78m48 0h165v42M70 193h118v-82h30')+lever(148,46,power);
+ let g=cell()+path('M70 46h78m48 0h165v42M70 193h118v-82h30')+tapLever(148,46,power,'power','Stromschalter');
  if(core)g+='<rect x="212" y="88" width="160" height="34" rx="5" fill="#959e99"/>';
  for(let x=218;x<354;x+=12)g+=path('M'+x+' 111q4 -52 13 -15q8 53 -1 15','#b46331',4);
  g+=path('M350 111q11 28 11 -23','#b46331')+txt(290,63,core?'Spule mit Eisenkern':'Spule ohne Eisenkern');
@@ -135,7 +145,7 @@ function activate(action,el){
  else if(action.startsWith('tab')){const i=Number(action.slice(3));if(page===1)plan=Boolean(i);if(page===2){mode=i;switches=[false,false]}if(page===3)parallel=Boolean(i);if(page===6)level=i}
  else if(/^s[01]$/.test(action)){const i=Number(action[1]);switches[i]=!switches[i]}
  else if(/^l[01]$/.test(action)){const i=Number(action[1]);lamps[i]=!lamps[i]}
- draw();const replacement=lab.querySelector('[data-act="'+action+'"]');if(replacement)replacement.focus({preventScroll:true});
+ draw();const replacement=lab.querySelector(el.tagName.toLowerCase()+'[data-act="'+action+'"]');if(replacement)replacement.focus({preventScroll:true});
 }
 lab.onclick=e=>{const el=e.target.closest('[data-act]');if(el)activate(el.dataset.act,el)};
 lab.onkeydown=e=>{const el=e.target.closest('g.terminal');if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();activate(el.dataset.act,el)}};
