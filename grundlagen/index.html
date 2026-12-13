@@ -1,0 +1,80 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Grundlagentraining · Mathematik 7</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#141515;color:#faf8f3;font:17px/1.48 system-ui,sans-serif;--o:#ffa451;--m:#c1c3c4}main,header{width:min(980px,92%);margin:auto}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding:21px 0;border-bottom:1px solid #444}a{color:var(--o);text-underline-offset:4px}header a:first-child{color:white;font-weight:800;text-decoration:none}b,small{color:var(--o)}small{font-size:13px;font-weight:750;letter-spacing:1.6px;text-transform:uppercase}main{padding:36px 0 90px}h1{font-size:clamp(32px,5.6vw,57px);letter-spacing:-.046em;line-height:1.09;margin:10px 0 20px}h2{font-size:24px;line-height:1.2;margin:26px 0 14px}p{color:var(--m);margin:10px 0 19px}button,.btn,input{font:inherit;border:1px solid #545557;border-radius:12px;background:#272829;color:white;padding:12px 17px;font-weight:650}button,.btn{cursor:pointer;text-decoration:none;display:inline-block}button:hover,.btn:hover,.card:hover{border-color:var(--o)}.on{background:var(--o);color:#171717;border-color:var(--o)}.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin:26px 0}.card,article,.panel{display:block;color:white;text-decoration:none;background:#202122;border:1px solid #383a3b;border-radius:18px;padding:21px;margin:12px 0}.card{margin:0;min-height:145px}.card strong{display:block;font-size:21px;line-height:1.22;margin:17px 0 6px}.card span,em{font-style:normal;color:var(--m);font-size:15px}.panel{background:#30271e;border-color:#805631}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:25px 0}.paper{width:100%;max-width:760px;margin:12px auto;display:block;border-radius:8px;background:white}input{width:130px;background:#101112;font-weight:500;max-width:100%}label{flex:1;min-width:min(100%,220px)}svg{display:block;max-width:100%;margin:12px 0}article p{margin:8px 0 0}.ok{color:#8ce5b0}.bad{color:#ffb79b}details{margin-top:12px;color:var(--m)}summary{cursor:pointer;color:var(--o)}:focus-visible{outline:3px solid #ffd196}progress{accent-color:var(--o);width:100%}footer{margin-top:38px;border-top:1px solid #444;padding-top:22px}sub{font-size:13px} @media(max-width:550px){.tabs a{padding:11px 9px;font-size:15px}article{padding:15px}header{font-size:15px}}
+</style>
+<header><a href="#start"><b>∑</b> Mathewerkstatt</a><a href="Grundlagen_7.pdf" download>↓ Materialpaket · PDF</a></header><main id="app"></main>
+<script>
+const titles=['Zahlen vergleichen und ordnen','Zahlenstrahl und Skalen','Koordinatensystem','Addition und Subtraktion','Multiplikation und Division','Veränderungen im Alltag'],tips=['Schreibe gleich viele Nachkommastellen. Vergleiche von links nach rechts.','Zähle die Abstände. Teile die Differenz der Randwerte durch ihre Anzahl.','Gehe vom Ursprung zuerst waagerecht, dann senkrecht. Prüfe, wie viel ein Kästchen wert ist.','Schreibe Komma unter Komma. Ergänze Nullen und achte auf den Übertrag.','Prüfe eine Division durch Multiplikation. Achte auf die Nachkommastellen.','Markiere Startwert und Endwert. „Um“ nennt die Änderung, „auf“ den Endwert.']
+const F=x=>Number(x.toFixed(5)).toString().replace('.',','),R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),S=(x)=>'<svg width="360" viewBox="0 0 360 95" aria-hidden="true">'+x+'</svg>',line=(x,y,u,v,col='#ccc')=>'<path stroke="'+col+'" d="M'+x+' '+y+' L'+u+' '+v+'"/>',txt=(x,y,t)=>'<text fill="white" text-anchor="middle" x="'+x+'" y="'+y+'">'+t+'</text>'
+function generate(i,l){
+let hard=l===3,a=R(2,8),b=R(2,9),c=R(1,8),d=hard?100:10,Q=(q,v,h,g='')=>({i,q,v:F(v),h,g}),f=F
+if(i===0){
+let m=a+b/10,n=a+b/100,x=R(12,49)/d,s=(hard?3:2)/d
+return [Q('Welche Zahl ist kleiner? '+f(m)+' oder '+f(n),n,'Vergleiche '+f(m)+'0 mit '+f(n)+'.'),Q('Welche Zahl liegt genau zwischen '+f(x)+' und '+f(x+2*s)+'?',x+s,'Halbiere den Abstand '+f(2*s)+' und addiere die Hälfte zur kleineren Zahl.'),Q('Setze fort. '+[0,1,2].map(j=>f(x+j*s)).join(' • ')+' • ?',x+3*s,'Addiere jedes Mal '+f(s)+'.'),Q(hard?'Schreibe '+a+' Ganze und 3 Viertel als Dezimalzahl.':'Schreibe '+a+' Hundertstel als Dezimalzahl.',hard?a+.75:a/100,hard?'Drei Viertel entsprechen 0,75.':'Teile durch 100.')]
+}
+if(i===1){
+let step=hard?.25:[.2,.5][R(0,1)],z=hard?a:0,k=R(2,8),g=line(30,52,330,52)+txt(30,80,z)+txt(330,80,f(z+10*step))
+for(let j=0;j<=10;j++)g+=line(30+j*30,45,30+j*30,59)
+g+=txt(30+k*30,35,'A ↓')
+return [Q('Welche Zahl markiert A?',z+k*step,'Ein Schritt ist '+f(step)+'. Gehe von '+z+' aus '+k+' Schritte nach rechts.',S(g)),Q('Von '+a+' bis '+f(a+8*step)+' sind es 8 gleich große Schritte. Wie groß ist ein Schritt?',step,'Teile '+f(8*step)+' durch 8.'),Q('Start bei '+(b+5)+'. Gehe '+a+' Schritte der Größe '+f(step)+' nach links. Wo landest du?',b+5-a*step,'Rechne '+(b+5)+' − '+a+' · '+f(step)+'.'),Q('Ein Thermometer hat zwischen '+a+' °C und '+(a+2)+' °C zehn gleiche Abschnitte. Wie viel °C zeigt der '+c+'. Strich oberhalb von '+a+' °C?',a+c*.2,'Ein Abschnitt entspricht 0,2 °C.')]
+}
+if(i===2){
+let u=a,v=a===b?b-1:b,t=hard?.25:.5,g=''
+for(let j=0;j<=10;j++)g+=line(35+j*26,15,35+j*26,275,j?'#565657':'white')+line(35,275-j*26,295,275-j*26,j?'#565657':'white')+(j%2?'':txt(35+j*26,296,f(j*t))+txt(17,280-j*26,f(j*t)))
+g+=txt(313,279,'x')+txt(35,13,'y')+'<circle cx="'+(35+26*u)+'" cy="'+(275-26*v)+'" r="6" fill="#ffa451"/>'+txt(48+26*u,266-26*v,'P')
+let G='<svg width="320" viewBox="0 0 330 310">'+g+'</svg>',p='('+f(u*t)+' | '+f(v*t)+')'
+return [Q('Wie lautet der x-Wert von P?',u*t,'Lies unter P auf der x-Achse ab. Ein Kästchen zählt '+f(t)+'.',G),Q('Wie lautet der y-Wert von P?',v*t,'Gehe von P waagerecht zur y-Achse.',G),Q('Verschiebe '+p+' um '+c+' Kästchen nach rechts. Ein Kästchen zählt '+f(t)+'. Neuer x-Wert?',(u+c)*t,'Addiere '+c+' · '+f(t)+' zum x-Wert.'),Q('Ein Rechteck hat die Ecken A(1 | 1), B('+a+' | 1), C('+a+' | '+b+') und D. Wie lautet der y-Wert von D?',b,'C und D liegen auf gleicher Höhe.')]
+}
+if(i===3){
+let x=R(150,980)/d,y=R(11,99)/100,z=a+b/10
+return [Q(f(x)+' + '+f(y),x+y,'Richte beide Zahlen am Komma aus.'),Q((a+10)+' − '+f(z+y),10-b/10-y,'Ergänze beim Minuenden zwei Nullen nach dem Komma.'),Q('Welche Zahl fehlt? □ + '+f(z)+' = '+(a+b),b-b/10,'Rechne '+(a+b)+' − '+f(z)+'.'),Q(hard?f(x)+' − ('+f(y)+' + 0,5)':f(x)+' + 2,5 − '+f(y),hard?x-y-.5:x+2.5-y,hard?'Berechne zuerst die Klammer.':'Rechne von links nach rechts.')]
+}
+if(i===4){
+let x=R(12,89)/d,y=hard?b/10:b
+return [Q(f(x)+' · '+f(y),x*y,'Multipliziere zunächst ohne Komma. Zähle dann alle Nachkommastellen der Faktoren.'),Q(f(x*a)+' : '+a,x,'Prüfe durch Multiplikation mit '+a+'.'),Q('Welche Zahl fehlt? □ · '+b+' = '+f(a*b/10),a/10,'Teile das Produkt durch '+b+'.'),Q(hard?'('+f(x)+' + 1,5) · '+a:a+' + '+b+' · 0,5',hard?(x+1.5)*a:a+b*.5,hard?'Addiere vor dem Multiplizieren.':'Halbiere zuerst '+b+'.')]
+}
+let x=a+b/10+(hard?0.05:0),y=hard?c/4:c/2
+if(hard)return [Q('Ein Tank enthält '+f(x)+' l. Nach dem Auffüllen und dem Verbrauch von '+f(y)+' l sind es 15 l. Wie viele Liter wurden aufgefüllt?',15+y-x,'Rechne vom Ende zurück. Addiere den Verbrauch und ziehe die Startmenge ab.'),Q('Ein Preis sinkt um '+f(x)+' € auf '+f(2*y)+' €. Wie teuer war der Artikel vorher?',x+2*y,'Addiere Preisnachlass und Endpreis.'),Q('Ein Pegel steigt um '+f(y*100)+' cm auf '+f(x+y)+' m. Wie hoch war er vorher in Metern?',x,'Wandle Zentimeter in Meter um und ziehe den Anstieg ab.'),Q('Ein Aufzug fährt zuerst '+a+' Etagen nach oben, dann '+b+' nach unten. Er endet in Etage 12. Wo startete er?',12+b-a,'Mache die letzte Fahrt zuerst rückgängig.')]
+return [Q('Morgens sind es '+f(x)+' °C. Es wird um '+f(y)+' °C wärmer. Wie viel °C sind es jetzt?',x+y,'Addiere die Erwärmung zum Startwert.'),Q('Nach einer Abhebung von '+f(x)+' € bleiben '+(b+2)+' €. Wie viel Euro waren vorher auf dem Konto?',x+b+2,'Addiere die Abhebung zum Rest.'),Q('Der Wasserstand steigt von '+f(x)+' m auf '+f(x+y)+' m. Um wie viele Zentimeter steigt er?',y*100,'Bilde die Differenz in Metern und multipliziere sie mit 100.'),Q('Ein Aufzug startet in Etage '+(a+6)+', fährt '+c+' Etagen hinauf und '+b+' hinunter. In welcher Etage hält er?',a+6+c-b,'Addiere zuerst die Fahrt nach oben und ziehe dann die Fahrt nach unten ab.')]
+}
+const app=document.querySelector('main'),link=(h,t,on=false)=>'<a class="btn '+(on?'on':'')+'" href="#'+h+'">'+t+'</a>',back='<small><a href="#start">← Alle Themen</a></small>'
+let qs=[],test=false,results='',cache={},route=''
+function paint(){
+route=location.hash.slice(1);const [n,l=1]=route.split('-').map(Number),i=n-1;test=route==='test';scrollTo(0,0)
+if(test){
+if(results){app.innerHTML=results;return}
+app.innerHTML=back+'<h1>Abschlusstest</h1><p>20 Aufgaben · 20 Punkte · etwa 20 Minuten. Rechne ohne Taschenrechner. Nutze Papier für Nebenrechnungen. Gib nur Zahlen ein.</p>'
+}else if(!titles[i]){
+app.innerHTML='<small>Mathematik / Jahrgang 7</small><h1>Grundlagentraining<span style="color:#ffa451">.</span></h1><p>Bearbeite zuerst die beiden Seiten auf Papier. Vergleiche deinen Rechenweg und übe dann online weiter.</p><div class="list">'+titles.map((t,i)=>'<a class="card" href="#'+(i+1)+'"><small>0'+(i+1)+'  /  S. '+(2*i+1)+'–'+(2*i+2)+'</small><strong>'+t+'</strong><span>★ Lösungen　 ★★ / ★★★ Üben ↗</span></a>').join('')+'</div><div class="panel"><small>Zum Abschluss</small><h2>Was sitzt schon sicher?</h2><p>Teste alle sechs Themen. Du bekommst eine persönliche Übungsempfehlung. Deine Antworten bleiben auf diesem Gerät und werden beim Neuladen gelöscht.</p>'+link('test',results?'Auswertung öffnen':'Abschlusstest starten →',true)+'</div><footer><a href="../">Zur Lernseiten-Übersicht</a></footer>';return
+}else{
+app.innerHTML=back+'<h1>'+titles[i]+'</h1><div class="tabs">'+[1,2,3].map(j=>link(n+(j>1?'-'+j:''),'★'.repeat(j)+(j===1?' Lösungen':' Üben'),j===l)).join('')+'</div>'
+if(l===1){app.innerHTML+='<p>Vergleiche mit den roten Einträgen. Tippe auf eine Seite, um sie zu vergrößern.</p>'+[2*n-1,2*n].map(k=>'<a href="'+k+'.svg" target="_blank"><img class="paper" src="'+k+'.svg" alt="Musterlösung Seite '+k+'"></a>').join('')+link(n+'-2','★★ Weiterüben',true);foot(n);return}
+app.innerHTML+='<p>'+tips[i]+' Gib nur Zahlen ein. Du kannst einen Tipp öffnen und deine Antwort verbessern.</p>'
+}
+qs=cache[route]??=(test?titles.flatMap((_,i)=>generate(i,2).slice(0,[3,3,3,4,4,3][i])):generate(i,l))
+app.innerHTML+='<form>'+qs.map(({i,q,g,h},j)=>(test&&qs[j-1]?.i!==i?'<h2>'+titles[i]+'</h2>':'')+'<article>'+g+'<div class="row"><label for="q'+j+'"><b>'+(j+1)+'.</b> '+q+'</label><input id="q'+j+'" inputmode="decimal" autocomplete="off" required placeholder="Ergebnis"></div>'+(test?'':'<details><summary>Tipp</summary>'+h+'</details>')+'<div class="msg"></div></article>').join('')+'<div class="row"><button class="on">'+(test?'Test auswerten':'Antworten prüfen')+'</button>'+(test?'':'<button type="button" onclick="fresh()">Neue Aufgaben</button>')+'</div><div role="status" id="status"></div></form>'
+qs.forEach((q,j)=>{let e=document.getElementById('q'+j);e.value=q.user||'';e.oninput=()=>{q.user=e.value;e.setCustomValidity('');e.closest('article').querySelector('.msg').innerHTML='';document.querySelector('#status').innerHTML=''}})
+document.querySelector('form').onsubmit=grade;if(!test)foot(n)
+}
+function foot(n){app.insertAdjacentHTML('beforeend','<footer class="row">'+(n<6?link(n+1,'Nächstes Thema →'):'')+link('test',results?'Zur Auswertung':'Abschlusstest →',n===6)+'</footer>')}
+function fresh(){delete cache[route];results='';paint()}
+function grade(e){
+e.preventDefault();let fields=[...document.querySelectorAll('input')],score=0,stats=titles.map(()=>[0,0]),log=''
+for(let [j,el] of fields.entries()){
+let q=qs[j],val=el.value.trim().replace(',','.')
+if(!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(val)){el.setCustomValidity('Gib nur eine Zahl ein, zum Beispiel 2,5.');el.reportValidity();return}
+let ok=Number(val)===Number(q.v.replace(',','.'));score+=+ok;stats[q.i][0]+=+ok;stats[q.i][1]++
+let msg=ok?'<p class="ok">Richtig ✓</p>':'<p class="bad">Prüfe noch einmal. '+q.h+'</p><details><summary>Lösung ansehen</summary>'+q.v+'</details>'
+if(!test)el.closest('article').querySelector('.msg').innerHTML=msg
+else log+='<article>'+q.g+'<b>'+(j+1)+'.</b> '+q.q+'<p class="'+(ok?'ok':'bad')+'">Deine Antwort: '+val.replace('.',',')+(ok?' ✓':' · Richtig ist '+q.v)+'</p>'+(ok?'':q.h)+'</article>'
+}
+if(!test){document.querySelector('#status').innerHTML='<h2>'+score+' von 4 richtig</h2>'+(score===4?'Gut gemacht! Probiere die nächste Stufe oder das nächste Thema.':'Schau dir die markierten Aufgaben an und versuche es erneut.');return}
+let order=stats.map(([a,b],i)=>({i,a,b})).sort((x,y)=>x.a/x.b-y.a/y.b)
+results=back+'<h1>'+score+' von 20 Punkten</h1><progress max="20" value="'+score+'"></progress><p>'+score*5+' % richtig · Jede Aufgabe zählt einen Punkt.</p>'+['Auf jeden Fall üben','Noch einmal festigen','Sicher gelöst'].map((h,j)=>{
+let group=order.filter(({a,b})=>(a===b?2:b-a>=2?0:1)===j)
+return group.length?'<h2>'+h+'</h2>'+group.map(({a,b,i})=>'<div class="panel"><strong>'+titles[i]+' · '+a+'/'+b+'</strong><p>'+(j===2?'Probiere die Herausforderung mit drei Sternen.':tips[i]+' Wiederhole Seite '+(2*i+1)+' und '+(2*i+2)+'.')+'</p><div class="row">'+link(i+1,'★ Lösungen')+link((i+1)+'-'+(j===2?3:2),j===2?'★★★ Üben':'★★ Üben',true)+'</div></div>').join(''):''
+}).join('')+'<p>Ab zwei Fehlern in einem Thema solltest du es auf jeden Fall üben. Bei einem Fehler lohnt sich eine kurze Wiederholung.</p><details><summary>Alle 20 Antworten mit Lösungen</summary>'+log+'</details><footer><button onclick="fresh()">Neuer Test</button></footer>'
+app.innerHTML=results;scrollTo(0,0)
+}
+window.onhashchange=paint;paint()
+</script></html>
