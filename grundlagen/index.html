@@ -57,7 +57,7 @@ qs.forEach((q,j)=>{let e=document.getElementById('q'+j);e.value=q.user||'';e.oni
 document.querySelector('form').onsubmit=grade;if(!test)foot(n)
 }
 function foot(n){app.insertAdjacentHTML('beforeend','<footer class="row">'+(n<6?link(n+1,'Nächstes Thema →'):'')+link('test',results?'Zur Auswertung':'Abschlusstest →',n===6)+'</footer>')}
-function fresh(){delete cache[route];results='';paint()}
+function fresh(){delete cache[route];if(route==='test')results='';paint()}
 function grade(e){
 e.preventDefault();let fields=[...document.querySelectorAll('input')],score=0,stats=titles.map(()=>[0,0]),log=''
 for(let [j,el] of fields.entries()){
