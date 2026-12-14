@@ -1,0 +1,83 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Grundlagentraining · Mathematik 6</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#141515;color:#faf8f3;font:17px/1.48 system-ui,sans-serif;--o:#ffa451;--m:#c1c3c4}main,header{width:min(980px,92%);margin:auto}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding:21px 0;border-bottom:1px solid #444}a{color:var(--o);text-underline-offset:4px}header a:first-child{color:white;font-weight:800;text-decoration:none}b,small{color:var(--o)}small{font-size:13px;font-weight:750;letter-spacing:1.6px;text-transform:uppercase}main{padding:36px 0 90px}h1{font-size:clamp(32px,5.6vw,57px);letter-spacing:-.046em;line-height:1.09;margin:10px 0 20px}h2{font-size:24px;line-height:1.2;margin:26px 0 14px}p{color:var(--m);margin:10px 0 19px}button,.btn,input{font:inherit;border:1px solid #545557;border-radius:12px;background:#272829;color:white;padding:12px 17px;font-weight:650}button,.btn{cursor:pointer;text-decoration:none;display:inline-block}button:hover,.btn:hover,.card:hover{border-color:var(--o)}.on{background:var(--o);color:#171717;border-color:var(--o)}.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin:26px 0}.card,article,.panel{display:block;color:white;text-decoration:none;background:#202122;border:1px solid #383a3b;border-radius:18px;padding:21px;margin:12px 0}.card{margin:0;min-height:145px}.card strong{display:block;font-size:21px;line-height:1.22;margin:17px 0 6px}.card span,em{font-style:normal;color:var(--m);font-size:15px}.panel{background:#30271e;border-color:#805631}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:25px 0}.paper{width:100%;max-width:760px;margin:12px auto;display:block;border-radius:8px;background:white}input{width:130px;background:#101112;font-weight:500;max-width:100%}label{flex:1;min-width:min(100%,220px)}svg{display:block;max-width:100%;margin:12px 0}article p{margin:8px 0 0}.ok{color:#8ce5b0}.bad{color:#ffb79b}details{margin-top:12px;color:var(--m)}summary{cursor:pointer;color:var(--o)}:focus-visible{outline:3px solid #ffd196}progress{accent-color:var(--o);width:100%}footer{margin-top:38px;border-top:1px solid #444;padding-top:22px}sub{font-size:13px} @media(max-width:550px){.tabs a{padding:11px 9px;font-size:15px}article{padding:15px}header{font-size:15px}}
+</style>
+<header><a href="#start"><b>∑</b> Mathewerkstatt</a><a href="Grundlagen_6.pdf" download>↓ Materialpaket · PDF</a></header><main id="app"></main>
+<script>
+const titles=["Zahlen und Kopfrechnen", "Addition und Subtraktion", "Multiplikation", "Division", "Rechenregeln", "Sachaufgaben"],tips=["Runde auf Hunderter. Bei 4 672 entscheidet die 7 an der Zehnerstelle. Du rundest auf 4 700 auf.", "Prüfe mit der Umkehraufgabe. Wenn 830 − 275 = 555 stimmt, muss 555 + 275 wieder 830 ergeben.", "Zerlege einen Faktor. 7 · 23 = 7 · 20 + 7 · 3 = 140 + 21 = 161", "Bei 26 : 4 erhältst du 6 Rest 2. Prüfe mit 6 · 4 + 2 = 26. Lies die Frage genau. Manchmal brauchst du eine Gruppe mehr.", "Zuerst die Klammer, dann Punktrechnung, dann Strichrechnung. Bei gleichem Rang rechnest du von links nach rechts.", "Lies zuerst die Frage. Unterstreiche nur die Angaben, die du brauchst. Notiere die Rechnung und einen Antwortsatz mit Einheit."]
+const F=x=>Number(x.toFixed(5)).toString().replace('.',','),R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),S=(x)=>'<svg width="360" viewBox="0 0 360 95" aria-hidden="true">'+x+'</svg>',line=(x,y,u,v,col='#ccc')=>'<path stroke="'+col+'" d="M'+x+' '+y+' L'+u+' '+v+'"/>',txt=(x,y,t)=>'<text fill="white" text-anchor="middle" x="'+x+'" y="'+y+'">'+t+'</text>'
+function generate(i,l){
+const hard=l===3,a=R(3,9),b=R(3,8),c=R(2,7),d=R(1,b-1),x=R(114,486),y=R(524,987),m=hard?R(12,24):b,n=hard?R(120,310):R(21,89),u=hard?1000:100,v=hard?y*10:y,Q=(q,v,h)=>({i,q,v:F(v),h,g:''})
+if(i===0)return [
+Q('Welche Zahl hat '+a+' Tausender, '+b+' Zehner und '+c+' Einer?',a*1000+b*10+c,'An der Hunderterstelle steht eine Null.'),
+Q('Runde '+v+' auf '+(hard?'Tausender.':'Hunderter.'),Math.round(v/u)*u,'Schaue auf die Stelle direkt rechts neben der Rundungsstelle.'),
+Q('Überschlage '+x+' + '+y+'. Runde zuerst beide Zahlen auf Hunderter.',100*(Math.round(x/100)+Math.round(y/100)),'Runde jeden Summanden einzeln.'),
+Q('Rechne im Kopf. '+a*100+' − '+(b*10-1),a*100-b*10+1,'Ziehe zuerst '+b*10+' ab und addiere dann 1.')]
+if(i===1)return [
+Q((v+1)+' + '+x+(hard?' + '+y:''),v+1+x+(hard?y:0),'Schreibe die Einer genau untereinander.'),
+Q(a*u+' − '+(hard?y:x%100),a*u-(hard?y:x%100),'Prüfe durch Addition.'),
+Q('□ − '+x+' = '+v,v+x,'Addiere die beiden bekannten Zahlen.'),
+Q('Von '+v+' Tickets werden '+x+' verkauft.'+(hard?' Danach werden '+b+' zurückgegeben.':'')+' Wie viele Tickets sind jetzt verfügbar?',v-x+(hard?b:0),'Ziehe die verkauften Tickets vom Vorrat ab.'+(hard?' Zähle die Rückgaben dazu.':''))]
+if(i===2)return [
+Q(x+' · '+m,x*m,'Zerlege '+x+' in Hunderter, Zehner und Einer.'),
+Q((a*10+b)+' · '+(hard?50:20),(a*10+b)*(hard?50:20),'Rechne zuerst ohne die letzte Null.'),
+Q('In jeder der '+m+' Reihen stehen '+n+' Stühle. Wie viele Stühle sind es insgesamt?',n*m,'Multipliziere Reihen und Stühle pro Reihe.'),
+Q('Eine Schule kauft '+a+' Kartons mit je '+b+' Packungen.'+(hard?' Jede Packung enthält '+c+' Stifte. Wie viele Stifte':' Wie viele Packungen')+' sind das?',a*b*(hard?c:1),'Berechne zuerst die Anzahl der Packungen.'+(hard?' Multipliziere dann mit der Anzahl der Stifte pro Packung.':''))]
+if(i===3)return [
+Q(n*m+' : '+m,n,'Prüfe durch Multiplikation mit '+m+'.'),
+Q('Wie groß ist der Rest bei '+(m*a+d)+' : '+m+'?',d,'Bestimme das größte passende Vielfache von '+m+'.'),
+Q((m*c+d)+' Kinder fahren in Booten mit je '+m+' Plätzen. Wie viele Boote sind mindestens nötig?',c+1,'Auch für die übrigen Kinder brauchst du ein Boot.'),
+Q('Aus '+(b*n+d)+' Perlen entstehen Armbänder mit je '+b+' Perlen. Wie viele vollständige Armbänder sind möglich?',n,'Zähle nur die vollen Gruppen.')]
+if(i===4)return [
+Q(x+' − '+b+' · '+c+(hard?' + '+a:''),x-b*c+(hard?a:0),'Multipliziere zuerst.'),
+Q('('+a+' + '+c+') · '+b+(hard?' − '+a:''),(a+c)*b-(hard?a:0),'Beginne mit der Summe in der Klammer.'),
+Q(a*b+' : '+b+' · '+c,a*c,'Bei gleichem Rang rechne von links nach rechts.'),
+Q('Du kaufst '+a+' Hefte zu je '+b+' €'+(hard?' und zwei Stifte zu je '+c+' €':'')+'. Du zahlst mit 100 €. Wie viel Euro bekommst du zurück?',100-a*b-(hard?2*c:0),'Ziehe den gesamten Einkaufspreis von 100 € ab.')]
+return [
+Q('Ein Weg ist '+a+' km lang. Du gehst '+y+' m'+(hard?' und danach noch '+x+' m':'')+'. Wie viele Meter fehlen noch?',a*1000-y-(hard?x:0),'Wandle die Kilometer in Meter um.'),
+Q('Ein Kurs dauert von 14.'+a*5+' Uhr bis 16.'+b*5+' Uhr. Es gibt '+c*5+' Minuten Pause. Wie viele Minuten wird gearbeitet?',120+b*5-a*5-c*5,'Rechne bis 16 Uhr, addiere die restlichen Minuten und ziehe die Pause ab.'),
+Q('Für '+(a*b+d)+' Kinder gibt es je '+(hard?2:1)+' '+(hard?'Äpfel':'Apfel')+'. Ein Beutel enthält '+b+' Äpfel. Wie viele Beutel braucht ihr mindestens?',Math.ceil((a*b+d)*(hard?2:1)/b),'Bestimme den Bedarf. Runde auf ganze Beutel auf.'),
+Q('Für '+b+' Kinder kostet die Fahrt zusammen '+(a*b+c)+' €. Ein Zuschuss von '+c+' € wird abgezogen.'+(hard?' Dazu kommen pro Kind '+d+' € Eintritt.':'')+' Wie viel Euro zahlt jedes Kind?',a+(hard?d:0),'Ziehe den Zuschuss ab und teile den Rest durch die Kinderzahl.'+(hard?' Addiere am Ende den Eintritt.':''))]
+}
+
+const app=document.querySelector('main'),link=(h,t,on=false)=>'<a class="btn '+(on?'on':'')+'" href="#'+h+'">'+t+'</a>',back='<small><a href="#start">← Alle Themen</a></small>'
+let qs=[],test=false,results='',cache={},route=''
+function paint(){
+route=location.hash.slice(1);const [n,l=1]=route.split('-').map(Number),i=n-1;test=route==='test';scrollTo(0,0)
+if(test){
+if(results){app.innerHTML=results;return}
+app.innerHTML=back+'<h1>Abschlusstest</h1><p>20 Aufgaben · 20 Punkte · etwa 25 Minuten. Rechne ohne Taschenrechner. Nutze Papier für Nebenrechnungen. Gib nur Zahlen ein.</p>'
+}else if(!titles[i]){
+app.innerHTML='<small>Mathematik / Jahrgang 6</small><h1>Grundlagentraining<span style="color:#ffa451">.</span></h1><p>Grundrechenarten und Sachaufgaben · Bearbeite zuerst die beiden Seiten auf Papier. Vergleiche deinen Rechenweg und übe dann online weiter.</p><div class="list">'+titles.map((t,i)=>'<a class="card" href="#'+(i+1)+'"><small>0'+(i+1)+'  /  S. '+(2*i+1)+'–'+(2*i+2)+'</small><strong>'+t+'</strong><span>★ Lösungen　 ★★ / ★★★ Üben ↗</span></a>').join('')+'</div><div class="panel"><small>Zum Abschluss</small><h2>Was sitzt schon sicher?</h2><p>Teste alle sechs Themen. Du bekommst eine persönliche Übungsempfehlung. Deine Antworten bleiben auf diesem Gerät und werden beim Neuladen gelöscht.</p>'+link('test',results?'Auswertung öffnen':'Abschlusstest starten →',true)+'</div><footer><a href="../">Zur Lernseiten-Übersicht</a></footer>';return
+}else{
+app.innerHTML=back+'<h1>'+titles[i]+'</h1><div class="tabs">'+[1,2,3].map(j=>link(n+(j>1?'-'+j:''),'★'.repeat(j)+(j===1?' Lösungen':' Üben'),j===l)).join('')+'</div>'
+if(l===1){app.innerHTML+='<p>Vergleiche mit den roten Einträgen. Tippe auf eine Seite, um sie zu vergrößern.</p>'+[2*n-1,2*n].map(k=>'<a href="'+k+'.jpg" target="_blank"><img class="paper" src="'+k+'.jpg" alt="Musterlösung Seite '+k+'"></a>').join('')+link(n+'-2','★★ Weiterüben',true);foot(n);return}
+app.innerHTML+='<p>'+tips[i]+' Gib nur Zahlen ein. Du kannst einen Tipp öffnen und deine Antwort verbessern.</p>'
+}
+qs=cache[route]??=(test?titles.flatMap((_,i)=>generate(i,2).slice(0,[3,3,3,4,3,4][i])):generate(i,l))
+app.innerHTML+='<form>'+qs.map(({i,q,g,h},j)=>(test&&qs[j-1]?.i!==i?'<h2>'+titles[i]+'</h2>':'')+'<article>'+g+'<div class="row"><label for="q'+j+'"><b>'+(j+1)+'.</b> '+q+'</label><input id="q'+j+'" inputmode="decimal" autocomplete="off" required placeholder="Ergebnis"></div>'+(test?'':'<details><summary>Tipp</summary>'+h+'</details>')+'<div class="msg"></div></article>').join('')+'<div class="row"><button class="on">'+(test?'Test auswerten':'Antworten prüfen')+'</button>'+(test?'':'<button type="button" onclick="fresh()">Neue Aufgaben</button>')+'</div><div role="status" id="status"></div></form>'
+qs.forEach((q,j)=>{let e=document.getElementById('q'+j);e.value=q.user||'';e.oninput=()=>{q.user=e.value;e.setCustomValidity('');e.closest('article').querySelector('.msg').innerHTML='';document.querySelector('#status').innerHTML=''}})
+document.querySelector('form').onsubmit=grade;if(!test)foot(n)
+}
+function foot(n){app.insertAdjacentHTML('beforeend','<footer class="row">'+(n<6?link(n+1,'Nächstes Thema →'):'')+link('test',results?'Zur Auswertung':'Abschlusstest →',n===6)+'</footer>')}
+function fresh(){delete cache[route];if(route==='test')results='';paint()}
+function grade(e){
+e.preventDefault();let fields=[...document.querySelectorAll('input')],score=0,stats=titles.map(()=>[0,0]),log=''
+for(let [j,el] of fields.entries()){
+let q=qs[j],val=el.value.trim().replace(',','.')
+if(!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(val)){el.setCustomValidity('Gib nur eine Zahl ein, zum Beispiel 25.');el.reportValidity();return}
+let ok=Number(val)===Number(q.v.replace(',','.'));score+=+ok;stats[q.i][0]+=+ok;stats[q.i][1]++
+let msg=ok?'<p class="ok">Richtig ✓</p>':'<p class="bad">Prüfe noch einmal. '+q.h+'</p><details><summary>Lösung ansehen</summary>'+q.v+'</details>'
+if(!test)el.closest('article').querySelector('.msg').innerHTML=msg
+else log+='<article>'+q.g+'<b>'+(j+1)+'.</b> '+q.q+'<p class="'+(ok?'ok':'bad')+'">Deine Antwort: '+val.replace('.',',')+(ok?' ✓':' · Richtig ist '+q.v)+'</p>'+(ok?'':q.h)+'</article>'
+}
+if(!test){document.querySelector('#status').innerHTML='<h2>'+score+' von 4 richtig</h2>'+(score===4?'Gut gemacht! Probiere die nächste Stufe oder das nächste Thema.':'Schau dir die markierten Aufgaben an und versuche es erneut.');return}
+let order=stats.map(([a,b],i)=>({i,a,b})).sort((x,y)=>x.a/x.b-y.a/y.b)
+results=back+'<h1>'+score+' von 20 Punkten</h1><progress max="20" value="'+score+'"></progress><p>'+score*5+' % richtig · Jede Aufgabe zählt einen Punkt.</p>'+['Auf jeden Fall üben','Noch einmal festigen','Sicher gelöst'].map((h,j)=>{
+let group=order.filter(({a,b})=>(a===b?2:b-a>=2?0:1)===j)
+return group.length?'<h2>'+h+'</h2>'+group.map(({a,b,i})=>'<div class="panel"><strong>'+titles[i]+' · '+a+'/'+b+'</strong><p>'+(j===2?'Probiere die Herausforderung mit drei Sternen.':tips[i]+' Wiederhole Seite '+(2*i+1)+' und '+(2*i+2)+'.')+'</p><div class="row">'+link(i+1,'★ Lösungen')+link((i+1)+'-'+(j===2?3:2),j===2?'★★★ Üben':'★★ Üben',true)+'</div></div>').join(''):''
+}).join('')+'<p>Ab zwei Fehlern in einem Thema solltest du es auf jeden Fall üben. Bei einem Fehler lohnt sich eine kurze Wiederholung.</p><details><summary>Alle 20 Antworten mit Lösungen</summary>'+log+'</details><footer><button onclick="fresh()">Neuer Test</button></footer>'
+app.innerHTML=results;scrollTo(0,0)
+}
+window.onhashchange=paint;paint()
+</script></html>
