@@ -1,0 +1,111 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tierquiz · Deutsch 7</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#070809;color:#fff;font:500 clamp(17px,1.55vw,26px)/1.4 system-ui,sans-serif}main,header{width:min(94%,1220px);margin:auto}header{display:flex;justify-content:space-between;align-items:center;padding:1em 0;border-bottom:1px solid #444;font-weight:750}small,header,a{color:#ffa35c}small{font-size:.85em;font-weight:750;letter-spacing:.06em}a{font-weight:650}main{padding:1.4em 0 3em}h1{font-size:clamp(28px,3.8vw,60px);line-height:1.13;margin:.44em 0 .7em;letter-spacing:-.03em}h2{font-size:1.45em;margin:.55em 0}button,.btn{font:inherit;font-weight:750;border:none;background:#ff943e;color:#19130f;padding:.72em 1.05em;cursor:pointer;border-radius:13px;text-decoration:none;display:inline-block}button:disabled{cursor:default}button:focus-visible,a:focus-visible{outline:4px solid white;outline-offset:3px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:1em 0}.answer{border-radius:16px;display:flex;gap:.65em;padding:1em;text-align:left;align-items:center;font-size:1.13em;min-height:clamp(92px,15vh,170px);font-weight:700;color:white;background:#ad2745}.answer:nth-child(2){background:#1456ad}.answer:nth-child(3){background:#ffbf3e;color:#221b0b}.answer:nth-child(4){background:#087154}.answer b{font-size:1.1em;white-space:nowrap}.answer i{font-style:normal;margin-left:auto}.dim{opacity:.52}.chosen{outline:4px solid white;outline-offset:-5px}.join{display:grid;grid-template-columns: minmax(240px,36%) 1fr;align-items:start;gap:5%}#qr{background:white;border-radius:20px;padding:8%}#qr img,#qr canvas{width:100%;height:auto;display:block}.tag{display:inline-block;background:#24282e;border-radius:12px;padding:.32em .7em;margin:4px;font-size:.94em}.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.muted{color:#c4cbd0;font-size:.85em}.line{padding:.75em 0;border-bottom:1px solid #36393f}.accent{color:#ffa35c}.notice{border-left:4px solid #ff943e;padding-left:1em;margin:1em 0}#status{color:#ffbc83;font-size:.86em}.code{letter-spacing:.08em} @media(max-width:680px){.join,.grid{display:block}.answer{width:100%;margin-bottom:10px;min-height:78px;font-size:1em}#qr{max-width:290px;margin:auto;padding:21px}header{font-size:.88em}.join{display:flex;flex-direction:column;gap:1em}.join>div{width:100%}}
+</style></head><body><header><a href="./">Deutsch · Klasse 7</a><span id="who">Einstiegsquiz</span></header><main><div id="status" role="status"></div><div id="app">Die Runde wird vorbereitet …</div></main>
+<script src="quiz-libs.js"></script><script>
+'use strict'
+const bank=[{"title":"Was verrät ein Foto?","questions":[["Welches Wort beschreibt die Farbe in „Die Spinne hat blaue Beine“?","blaue","Spinne","hat","Beine","Ein Adjektiv beschreibt, wie etwas ist."],["Welcher Artikel passt zu „… Netz“?","das","der","die","den","In der Einzahl heißt es „das Netz“."],["Wie lautet die Mehrzahl von „das Bein“?","die Beine","die Beinen","die Beiner","die Beins","Ein Bein, acht Beine."],["Welcher Satz ist sachlich?","Die Spinne sitzt auf der Blüte.","Das Tier ist ekelhaft.","Sie sieht süß aus.","Das ist die schönste Spinne.","Den Sitzplatz können alle am Bild prüfen."]],"goal":"Ich kann bei zwei Spinnen sichtbare Merkmale und Angaben aus dem Bildtext unterscheiden."},{"title":"Eine Reise durch die Erdgeschichte","questions":[["Was passt in „Der Fund ist … als das Netz“?","älter","alt","älteste","am ältesten","Bei einem Unterschied benutzt man die Vergleichsform mit „als“."],["Wie endet „Von allen Funden ist dieser …“?","am ältesten","älter","älteste","ältest","„Von allen“ verlangt hier die höchste Stufe."],["Wie heißt „Spinnen leben hier“ im Präteritum?","Spinnen lebten hier.","Spinnen lebt hier.","Spinnen leben hier.","Spinnen werden hier leben.","„Lebten“ bezeichnet Vergangenes."],["Was passt in „Die Karte … einen Kontinent“?","zeigt","zeigen","zeigst","zeigte sich","Das Subjekt „die Karte“ steht in der Einzahl."]],"goal":"Ich kann zwei Zeitangaben richtig vergleichen und mithilfe beider Karten erklären, warum Spinnen heute so weit verbreitet sind."},{"title":"Liesels Auftritt","questions":[["Welches Fragewort passt zur Antwort „am Samstag“?","Wann?","Wo?","Wer?","Warum?","Der Samstag ist eine Zeitangabe."],["Wer handelt in „Der Zoo zeigt eine Spinne“?","Der Zoo","eine Spinne","zeigt","Zoo zeigt","Frage „Wer oder was zeigt eine Spinne?“."],["Was passt in „Die Besucher … Liesel“?","sehen","sieht","seht","siehst","„Die Besucher“ steht in der Mehrzahl."],["Welches Zeichen fehlt in „Wo lebt Liesel…“?","?","!",".",",","Eine direkte Frage endet mit einem Fragezeichen."]],"goal":"Ich kann zu drei Absätzen je eine Überschrift finden und vier W-Fragen mit Stichwörtern beantworten."},{"title":"Wie leben Spinnen?","questions":[["Was passt in „Spinnen … springen“?","können","kann","kannst","könnt","Die Mehrzahl verlangt „können“."],["Welche Form zeigt eine Möglichkeit?","Sie kann 30 Jahre alt werden.","Sie ist 30 Jahre alt.","Sie war 30 Jahre alt.","Sie wurde gestern 30.","„Kann“ lässt offen, ob das Alter erreicht wird."],["Wie lautet die Einzahl von „die Fäden“?","der Faden","die Fade","das Fäden","der Fäden","Im Singular steht a, in der Mehrzahl ä."],["Wie ersetzt du „Die Wasserspinne“ in „Die Wasserspinne taucht“?","Sie","Er","Es","Wir","„Die Spinne“ wird hier durch „sie“ ersetzt."]],"goal":"Ich kann ein mögliches Alter vom tatsächlichen Alter unterscheiden und zwei besondere Fähigkeiten mit der passenden Spinnenart verbinden."},{"title":"Acht Bilder, ein Bauplan","questions":[["Was passt in „Der Topf steht auf … Erde“?","der","die","den","das","Wo steht er? Auf der Erde."],["Was passt in „Man stellt den Topf auf … Erde“?","die","der","dem","das","Wohin stellt man ihn? Auf die Erde."],["Welches Verb beschreibt die Handlung genau?","Man verteilt die Erde.","Man macht das.","Man tut es.","Man hat etwas.","„Verteilt“ sagt, was mit der Erde geschieht."],["Welcher Satzanfang kündigt die letzte Kontrolle an?","Zum Schluss","Zuerst","Anfangs","Zu Beginn","„Zum Schluss“ steht am Ende eines Ablaufs."]],"goal":"Ich kann acht Bilder in einen geordneten Plan übertragen und die Warnung in Bild 7 begründen."},{"title":"Gründe mit weil und denn","questions":[["Welches Wort leitet in „Man lüftet, weil es warm ist“ den Grund ein?","weil","man","lüftet","warm","„Weil“ leitet den Grund ein."],["Was passt nach „weil die Spinne …“?","gern klettert","klettert gern","gern klettern","klettern gern","Das gebeugte Verb steht hier am Ende."],["Wie geht „Man lüftet, denn …“ weiter?","es ist warm.","es warm ist.","ist es warm.","warm es ist.","Nach „denn“ folgt ein Hauptsatz."],["Wo steht das Komma richtig?","Weil es heiß ist, lüftet man.","Weil, es heiß ist lüftet man.","Weil es heiß, ist lüftet man.","Weil es heiß ist lüftet, man.","Das Komma trennt die beiden Teilsätze."]],"goal":"Ich kann denselben Grund mit „weil“ und „denn“ ausdrücken und in beiden Sätzen das Komma und das Verb richtig setzen."},{"title":"Eine Anleitung schreiben","questions":[["Welche Form steht im Präsens?","Man füllt Erde ein.","Man füllte Erde ein.","Man hat Erde eingefüllt.","Man wird Erde einfüllen.","„Füllt … ein“ beschreibt den Schritt in der Gegenwart."],["Was passt in „Danach … man die Schale“?","prüft","prüfen","prüfst","prüfe","„Man“ verlangt die dritte Person Singular."],["Welches Wort schreibt man in „… verteilt Erde“ am Satzanfang?","Man","Mann","man","mann","Das unpersönliche Pronomen hat nur ein n."],["Welches Wort verbindet Schritte zeitlich?","anschließend","weil","oder","denn","„Anschließend“ nennt den nächsten Schritt."]],"goal":"Ich kann eine Anleitung im Präsens mit „man“ schreiben, die Schritte ordnen und zwei Entscheidungen begründen."},{"title":"Ein anderes Terrarium","questions":[["Was passt in „Man wählt … hohen Behälter“?","einen","ein","eine","einer","„Wen oder was?“ verlangt hier den Akkusativ."],["Wie heißt es richtig?","ein hoher Ast","ein hohe Ast","eine hoher Ast","ein hoch Ast","„Ast“ ist männlich. Das Adjektiv trägt hier die Endung -er."],["Was passt in „Die Äste … stabil“?","sind","ist","seid","bist","„Äste“ ist die Mehrzahl."],["Welche Angabe bezeichnet eine Temperatur?","27 °C","70 %","50 cm","25 W","Grad Celsius ist eine Temperatureinheit."]],"goal":"Ich kann die Maße und Klimawerte einer neuen Art aus einer Grafik ablesen und in einer eigenen Anleitung richtig verwenden."},{"title":"Texte gemeinsam verbessern","questions":[["Welcher Satz ist sachlich?","Man setzt den Ast ein.","Der Ast ist megacool.","Ich liebe den Ast.","Was für ein toller Ast!","„Einsetzen“ nennt die Handlung ohne persönliche Wertung."],["Was ersetzt „dahin“ am genauesten?","links neben den Ast","dort","irgendwo","hierhin","Die Angabe nennt Richtung und Bezugspunkt."],["Was passt in „Man prüft, ob der Ast fest …“?","steht","stehen","stehst","stehe","Das Subjekt ist „der Ast“. Im Nebensatz steht das Verb am Ende."],["Welche Schreibweise ist korrekt?","Man prüft, denn der Ast wackelt.","Man prüft denn der Ast wackelt.","Man prüft denn, der Ast wackelt.","Man prüft, denn der Ast wackeln.","Das Komma steht vor „denn“. „Der Ast“ verlangt „wackelt“."]],"goal":"Ich kann zwei Stellen einer Anleitung verbessern und jeweils erklären, was dadurch verständlicher wird."}], $=id=>document.getElementById(id), app=$('app'),statusBox=$('status')
+const route=location.hash.slice(1).match(/^([1-9])(?:-([A-Z2-9]{7}))?$/)
+if(!route)location.replace('./')
+const unit=Number(route?.[1]||1), game=bank[unit-1], guest=!!route?.[2],token=(len=7)=>Array.from(crypto.getRandomValues(new Uint8Array(len)),x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join(''), code=route?.[2]||token(), address='tierquiz-de7-'+unit+'-'+code, url=location.href.split('#')[0]+'#'+unit+'-'+code
+const escapeHTML=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const species='Rotfuchs|Eisvogel|Seehund|Schneeeule|Feldhase|Waldkauz|Steinadler|Eisbär|Gepard|Wanderfalke|Koala|Erdmännchen|Jaguar|Blaumeise|Zwergotter|Kaiserpinguin|Ringelnatter|Rotkehlchen|Seeadler|Schneeleopard|Kegelrobbe|Feuersalamander|Kranich|Tüpfelhyäne|Waschbär|Blauwal|Biber|Buntspecht|Alpaka|Wüstenfuchs|Kleiner Panda|Königskobra|Tiger|Schwertwal|Flusspferd|Berggorilla|Waldohreule|Schwarzstorch|Fischotter|Zauneidechse|Mandarinente|Damhirsch|Siebenschläfer|Turmfalke|Buckelwal|Karakal|Maulwurf|Braunbär|Luchs|Waldmaus|Großer Panda|Goldhamster|Mäusebussard|Wisent|Spitzmaulnashorn|Katta|Rothirsch|Grünspecht|Feldlerche|Schwanengans|Graureiher|Bengalkatze|Schleiereule|Bienenfresser'.split('|')
+function shuffle(arr){for(let i=arr.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
+shuffle(species)
+let peer,channel,phase='lobby',index=0,players=new Map(),retry,delay,done=false,revision=0
+const rounds=game.questions.map(([q,a,b,c,d,why])=>{let options=shuffle([a,b,c,d]);return {q,options,correct:options.indexOf(a),why}})
+const symbols=['▲ A','◆ B','● C','■ D'],score=p=>p.answers.filter((x,i)=>x===rounds[i].correct).length
+const connected=()=>[...players.values()].filter(p=>p.conn?.open)
+const alt='<p><a href="./#s'+unit+'">Einzeln ohne Live-Verbindung spielen</a></p>'
+function warn(msg){statusBox.textContent=msg}
+function failure(msg){clearTimeout(delay);app.innerHTML='<h1>'+msg+'</h1><p>Prüfe die Internetverbindung. Falls das Schulnetz die Live-Verbindung blockiert, könnt ihr die vier Fragen einzeln bearbeiten.</p><button onclick="location.reload()">Erneut versuchen</button>'+alt;if(!guest&&window.QRCode){app.innerHTML+='<h2>Einzelquiz per QR-Code</h2><p>Jedes iPad wertet die Antworten selbst aus.</p><div style="max-width:290px"><div id="qr"></div></div>';new QRCode($('qr'),{text:new URL('./#s'+unit,location.href).href,width:480,height:480,correctLevel:QRCode.CorrectLevel.M})}}
+function choices(s,enabled){
+ return '<small>FRAGE '+(s.index+1)+' / 4</small><h1>'+escapeHTML(s.q)+'</h1><div class="grid">'+s.options.map((x,i)=>{
+ let selected=s.answer===i, reveal=s.phase==='reveal', cls=reveal?(i===s.correct?' chosen':' dim'):selected?' chosen':s.answer!=null?' dim':''
+ return '<button class="answer'+cls+'" '+(enabled&&!reveal&&s.answer==null?'':'disabled')+' data-opt="'+i+'"><b>'+symbols[i]+'</b><span>'+escapeHTML(x)+'</span><i>'+(s.counts?s.counts[i]:selected?'✓':'')+'</i></button>'}).join('')+'</div>'
+}
+function explanation(s){return '<div class="notice"><b>Richtig ist '+symbols[s.correct]+' · '+escapeHTML(s.options[s.correct])+'</b><br>'+escapeHTML(s.why)+'</div>'}
+function state(p){let r=rounds[index],reveal=phase==='reveal';return {type:'state',name:p.name,phase,index,revision,q:r.q,options:r.options,answer:p.answers[index]??null,correct:reveal?r.correct:null,why:reveal?r.why:null,score:phase==='ask'?null:score(p)}}
+function sync(p){if(p.conn?.open)p.conn.send(state(p))}
+function tally(){let m=$('count');if(!m)return
+ let present=connected()
+ if(phase==='lobby'){m.textContent=present.length+' dabei';$('names').innerHTML=present.map(p=>'<span class="tag">'+p.name+'</span>').join('');$('advance').disabled=!present.length}
+ if(phase==='ask'){let eligible=[...players.values()].filter(p=>p.conn?.open||p.answers[index]!=null);m.textContent=eligible.filter(p=>p.answers[index]!=null).length+' von '+eligible.length+' Antworten'}
+}
+function advance(){
+ if(phase==='lobby'&&!connected().length)return
+ if(phase==='lobby')phase='ask';else if(phase==='ask')phase='reveal';else if(phase==='reveal'){if(index===3)phase='end';else{index++;phase='ask'}}else return
+ revision++;hostView();players.forEach(sync);scrollTo(0,0)
+}
+function hostView(){
+ $('who').textContent='Runde '+code
+ if(phase==='lobby'){
+ app.innerHTML='<div class="join"><div><div id="qr"></div><p class="muted">Scanne den Code mit der iPad-Kamera. Dein Tiername erscheint automatisch.</p><button id="copy">Teilnahmelink kopieren</button></div><div><small>EINHEIT 0'+unit+' · VIER FRAGEN</small><h1>'+escapeHTML(game.title)+'</h1><div class="row"><h2 id="count"></h2><button id="advance">Quiz starten</button></div><div id="names"></div><p class="muted">Lass dieses Fenster am Board geöffnet. Jede richtige Antwort gibt einen Punkt. Das Tempo spielt keine Rolle.</p>'+alt+'</div></div>'
+ new QRCode($('qr'),{text:url,width:600,height:600,correctLevel:QRCode.CorrectLevel.M})
+ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('copy').textContent='Link kopiert'}catch{prompt('Teilnahmelink',url)}}
+ }else if(phase==='end'){
+ let all=[...players.values()].filter(p=>p.answers.some(Number.isInteger)),best=Math.max(0,...all.map(score))
+ app.innerHTML='<small>ERGEBNIS · 4 FRAGEN</small><h1>So hat die Gruppe abgeschnitten</h1>'+rounds.map((r,i)=>'<div class="row line"><span>Frage '+(i+1)+'</span><b>'+all.filter(p=>p.answers[i]===r.correct).length+' von '+all.length+' richtig</b></div>').join('')+(best?'<h2>'+best+' von 4 Punkten</h2>'+all.filter(p=>score(p)===best).map(p=>'<span class="tag">'+p.name+'</span>').join(''):'')+'<p><button onclick="location.reload()">Neue Runde</button> <a class="btn" href="./#l'+unit+'">Zur Bucharbeit</a></p>';return
+ }else{
+ let r=rounds[index], reveal=phase==='reveal'
+ app.innerHTML=choices({...r,index,phase,counts:reveal?r.options.map((_,j)=>[...players.values()].filter(p=>p.answers[index]===j).length):null},false)+(reveal?explanation(r):'')+'<div class="row"><b id="count">'+(reveal?'Stimmen pro Antwort':'')+'</b><button id="advance">'+(reveal?(index===3?'Zum Ergebnis':'Nächste Frage'):'Lösung zeigen')+'</button></div>'
+ }
+ $('advance').onclick=advance;tally()
+}
+function incoming(conn){
+ let p
+ conn.on('data',msg=>{
+ if(!msg||typeof msg!=='object')return
+ if(!p&&msg.type==='join'&&typeof msg.id==='string'&&/^[A-Z2-9]{24}$/.test(msg.id)){
+ p=players.get(msg.id)
+ if(!p){
+ if(!species.length||phase==='end'){conn.send({type:'closed'});return}
+ p={name:species.pop(),answers:[]};players.set(msg.id,p)}
+ let old=p.conn;p.conn=conn;if(old&&old!==conn)old.close()
+ sync(p);tally();return}
+ if(!p||conn!==p.conn)return
+ if(msg.type==='answer'&&phase==='ask'&&msg.index===index&&p.answers[index]==null&&Number.isInteger(msg.value)&&msg.value>=0&&msg.value<4){p.answers[index]=msg.value;tally()}
+ sync(p)
+ })
+ function disconnect(){if(p?.conn===conn){p.conn=null;tally()}}
+ conn.on('close',disconnect);conn.on('error',disconnect)
+}
+let id=token(24)
+if(guest){try{id=sessionStorage.getItem(address)||id;sessionStorage.setItem(address,id)}catch{}}
+function playerView(s){
+ $('who').textContent=s.name;warn('');clearTimeout(delay)
+ if(s.phase==='lobby'){app.innerHTML='<small>DU BIST DABEI</small><h1>'+escapeHTML(s.name)+'</h1><p>Warte, bis die Lehrkraft startet. Tippe bei jeder Frage auf eine Antwort.</p>';return}
+ if(s.phase==='end'){done=true;app.innerHTML='<small>DEIN ERGEBNIS</small><h1>'+s.score+' von 4 Punkten</h1><p>'+escapeHTML(game.goal)+'</p><a class="btn" href="./#l'+unit+'">Zur Bucharbeit</a>';return}
+ let reveal=s.phase==='reveal'
+ app.innerHTML=choices(s,true)+(reveal?'<h2>'+(s.answer==null?'Keine Antwort abgegeben':s.answer===s.correct?'Richtig!':'Schau dir die Lösung an.')+'</h2>'+explanation(s)+'<p>'+s.score+' von '+(s.index+1)+' Punkten</p>':'<p id="ack">'+(s.answer!=null?'Antwort gespeichert. Warte auf die Auflösung.':'Tippe auf eine Antwort.')+'</p>')
+ if(!reveal&&s.answer==null)document.querySelectorAll('.answer').forEach(b=>b.onclick=()=>{
+ if(!channel?.open){warn('Verbindung unterbrochen. Versuche es gleich noch einmal.');return}
+ document.querySelectorAll('.answer').forEach(btn=>btn.disabled=true);$('ack').textContent='Antwort wird gesendet …';channel.send({type:'answer',index:s.index,value:Number(b.dataset.opt)})
+ clearTimeout(delay);delay=setTimeout(()=>{if(channel?.open)channel.send({type:'refresh'})},3500)
+ })
+}
+function join(){
+ if(done||!peer.open||channel?.open)return
+ clearTimeout(retry)
+ let conn=channel=peer.connect(address,{reliable:true,serialization:'json'})
+ clearTimeout(delay);delay=setTimeout(()=>{if(!done&&conn===channel&&!conn.open){conn.close();failure('Die Runde ist nicht erreichbar.')}},17000)
+ conn.on('open',()=>conn.send({type:'join',id}))
+ conn.on('data',s=>{if(conn!==channel)return;if(s.type==='closed'){done=true;failure('Die Runde ist voll oder beendet.')}else if(s.type==='state')playerView(s)})
+ conn.on('close',()=>{if(!done&&channel===conn){warn('Verbindung unterbrochen. Die Runde wird wieder geöffnet …');clearTimeout(retry);retry=setTimeout(join,1700)}})
+}
+function boot(){
+ if(!window.Peer||!window.QRCode){failure('Das Quiz konnte nicht geladen werden.');return}
+ delay=setTimeout(()=>failure('Die Live-Verbindung fehlt.'),18000)
+ peer=new Peer(guest?'tiergast-'+token(24):address,{secure:true,debug:0})
+ peer.on('open',()=>{clearTimeout(delay);warn('');if(guest)join();else hostView()})
+ if(!guest)peer.on('connection',incoming)
+ peer.on('disconnected',()=>{if(!done&&!peer.destroyed){warn('Verbindung zum Vermittlungsdienst unterbrochen.');setTimeout(()=>{if(peer.disconnected&&!peer.destroyed)peer.reconnect()},2300)}})
+ peer.on('error',e=>{if(done)return;if(!guest&&e.type==='unavailable-id'){location.reload();return}
+ if(guest&&e.type==='peer-unavailable'){failure('Diese Runde ist nicht geöffnet.');return}
+ if(!peer.open&&!players.size)failure('Die Live-Verbindung fehlt.');else warn('Verbindung gestört. Prüfe das WLAN.')})
+}
+addEventListener('hashchange',()=>location.reload())
+addEventListener('pagehide',()=>{done=true;peer?.destroy()})
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+boot()
+</script></body></html>
