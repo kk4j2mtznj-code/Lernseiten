@@ -2373,7 +2373,7 @@ var qrcode = function() {
 <script>
 const $=q=>document.querySelector(q),ui=$('main'),cv=$('canvas'),ctx=cv.getContext('2d'),quit=$('#exit')
 let W,H,mobile,mode='',peer,conn,group=new Map(),phase='',role='',seed,selected=[0],tasks=[],correct=0,errors=[],round=0,start=0,lane=1,pos=1,jump=-10,flash='',color='',carX,carY,size,travel=0,prev=0,graded=false,session=0
-const names=['Addition','Subtraktion','Kleines 1 · 1','Großes 1 · 1'],ranges=['bis 200','bis 200','1 bis 10','bis 250'],N=12,D=8
+const names=['Addition','Subtraktion','Kleines 1 · 1','Großes 1 · 1'],ranges=['meist unter 100, bis 200','meist unter 100, bis 200','1 bis 10','bis 250'],N=12,D=8
 function resize(){W=innerWidth;H=innerHeight;mobile=W<=780||W<=H;let d=Math.min(1.65,devicePixelRatio);cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)}
 onresize=resize;resize()
 function page(html,cls='center'){quit.hidden=true;ui.className=cls;ui.innerHTML='<section>'+html+'</section>';ui.scrollTop=0}
@@ -2390,7 +2390,7 @@ function garage(){
 page('<small>'+ (role==='guest'?racer:'Sunset Bay')+'</small><h2>Dein Fahrrad</h2><div id="showcase"></div><div class="picks">'+models.map((m,i)=>'<button onclick="selectBike('+i+')">'+m+'</button>').join('')+'</div><p id="spec"></p><button class="hot" onclick="intro()">Weiter</button>'+back)
 selectBike(bike)}
 function selectBike(i){bike=i;document.querySelectorAll('.picks button').forEach((a,j)=>a.setAttribute('aria-pressed',j===i));$('#spec').textContent=descriptions[i]}
-function intro(){page('<small>'+models[bike]+' · '+(role==='guest'?racer:'Solorennen')+'</small><h2>So fährst du</h2><p>'+topics()+'</p><p><b>← &nbsp; →</b> &nbsp; Tippe links oder rechts, um eine Spur zu wechseln. Weiche den Autos aus oder tippe zum Springen auf dein Rad.</p><p><b>12 Tore · 96 Sekunden</b><br>Richtiges Tor? Du wirst schneller. Ein falsches Tor oder ein Zusammenstoß bremst dich. Wer fährt die meisten Meter?</p>'+(role==='guest'?'<p id="status">Bereit. Die Spielleitung startet das Rennen.</p>':'<button class="hot" onclick="race()">Rennen starten</button><button onclick="garage()">Rad wechseln</button>')+back)
+function intro(){page('<small>'+models[bike]+' · '+(role==='guest'?racer:'Solorennen')+'</small><h2>So fährst du</h2><p>'+topics()+'</p><p><b>← &nbsp; →</b> &nbsp; Tippe links oder rechts, um eine Spur zu wechseln. Weiche den Autos aus oder tippe zum Springen auf dein Rad.</p><p><b>12 Tore · 96 Sekunden</b><br>Richtiges Tor? Du wirst schneller. Falsches Tor? Du hältst an und pumpst den Reifen auf. Nach einem Sturz steigst du automatisch wieder auf. Wer fährt die meisten Meter?</p>'+(role==='guest'?'<p id="status">Bereit. Die Spielleitung startet das Rennen.</p>':'<button class="hot" onclick="race()">Rennen starten</button><button onclick="garage()">Rad wechseln</button>')+back)
 if(role==='guest'&&conn?.open)conn.send({type:'ready',bike})}
 const T=THREE,V=(...a)=>new T.Vector3(...a),up=V(0,1,0)
 let view
@@ -2501,33 +2501,102 @@ let legs=[]
 for(let s of [-1,1]){
  let arm=[shoulder[0]-.017,shoulder[1]-.015,s*.16],hand=hands[s===1?1:0],elbow=[(arm[0]+hand[0])*.5-.07,(arm[1]+hand[1])*.5-.084,s*(mtb?.314:.259)]
  blob(rider,arm,[.085,.087,.078],jersey)
- tube(rider,arm,elbow,.054,jersey);blob(rider,elbow,[.05,.05,.05],skin)
- tube(rider,elbow,hand,.038,skin);blob(rider,hand,[.057,.045,.049],ink)
+ let upper=mesh(rider,tubeGeom,jersey),joint=blob(rider,elbow,[.05,.05,.05],skin)
+ let lower=mesh(rider,tubeGeom,skin),glove=blob(rider,hand,[.057,.045,.049],ink)
  let leg=[hip[0],hip[1],s*.104]
- legs.push({s,leg,pedal:mesh(g,blockGeom,ink),thigh:mesh(rider,tubeGeom,ink),knee:blob(rider,leg,[.062,.062,.062],skin),shin:mesh(rider,tubeGeom,skin),sock:mesh(rider,tubeGeom,white),shoe:blob(rider,leg,[.118,.046,.054],white,-.13),crank:mesh(g,tubeGeom,chrome)})
+ legs.push({s,leg,upper,joint,lower,glove,arm,hand,elbow,pedal:mesh(g,blockGeom,ink),thigh:mesh(rider,tubeGeom,ink),knee:blob(rider,leg,[.062,.062,.062],skin),shin:mesh(rider,tubeGeom,skin),sock:mesh(rider,tubeGeom,white),shoe:blob(rider,leg,[.118,.046,.054],white,-.13),crank:mesh(g,tubeGeom,chrome)})
 }
 for(let w of wheels)batch(w,[...w.children])
 let moving=new Set(legs.flatMap(l=>Object.values(l)))
 for(let node of [g,rider])batch(node,node.children.filter(m=>!moving.has(m)))
-scene.add(g)
-return {g,rider,pose(m){
+let root=new T.Group()
+root.add(g,rider)
+let pump=new T.Group();root.add(pump)
+const px=.035,pz=.53
+let foot=mesh(pump,blockGeom,ink,[px,.026,pz]);foot.scale.set(.125,.044,.275)
+tube(pump,[px,.04,pz],[px,.52,pz],.042,0xff6a00)
+tube(pump,[px,.09,pz],[px,.18,pz],.046,white)
+tube(pump,[px,.49,pz],[px,.54,pz],.048,ink)
+let plunger=mesh(pump,tubeGeom,chrome),handle=mesh(pump,tubeGeom,ink)
+bendTube(pump,[[px,.06,pz],[-.18,.03,.43],[rear-.035,.035,.23],[rear-.12,radius*.28,.018]],.014,0xffbe40)
+const mix=(a,b,k)=>a.map((v,j)=>v+(b[j]-v)*k)
+scene.add(root)
+return {g:root,rider,pose(m,action='',p=0){
+ let fall=action==='fall',flat=action==='flat'
+ let enter=ease(p,0,flat?.19:.22),back=ease(p,.75,1),away=action?enter*(1-back):0
+ let down=fall?enter*(1-ease(p,.29,.51)):0
+ let shake=fall?ease(p,.44,.51)*(1-ease(p,.70,.8)):0
+ let beat=sin((p-.47)*Math.PI*15),stroke=.5-.5*cos(6*Math.PI*clamp((p-.20)/.54,0,1))
+ let h=.975-.36*stroke
+ pump.visible=flat&&p>.12&&p<.87
+ if(pump.visible){
+  pump.scale.y=Math.max(.001,ease(p,.12,.20)*(1-ease(p,.76,.87)))
+  rod(plunger,[px,.50,pz],[px,h,pz],.019)
+  rod(handle,[px,h,pz-.188],[px,h,pz+.188],.029)
+ }
+ let tip=fall?ease(p,0,.2)*(1-ease(p,.66,.85)):0
+ g.rotation.x=-1.38*tip;g.position.y=.185*tip
+ let lift=sin(back*Math.PI),swing=flat?sin(enter*Math.PI):0
+ let stand=flat?[-.46,.92-.135*stroke,.53]:[-.215,.935,.46]
+ let pelvis=mix(mix(hip,stand,away),[-.30,.16,.47],down)
+ pelvis[1]+=.092*(lift+swing)
+ let angle=flat?1.13-.44*stroke:1.335+.106*beat*shake
+ rider.rotation.set(.086*beat*shake,.17*beat*shake,(angle-slope)*away+.43*down)
+ rider.position.copy(V(...pelvis).sub(V(...hip).applyQuaternion(rider.quaternion)))
+ let inv=rider.quaternion.clone().invert()
+ let local=v=>V(...v).sub(rider.position).applyQuaternion(inv).toArray()
  for(let w of wheels)w.rotation.z=-m/radius
  for(let l of legs){
- let a=m*1.04+(l.s<0?Math.PI:0),p=[bb[0]+.164*cos(a),bb[1]-.164*sin(a),.118*l.s],ankle=[p[0]-.045,p[1]+.077,p[2]]
- let dx=ankle[0]-l.leg[0],dy=ankle[1]-l.leg[1],len=Math.hypot(dx,dy),off=Math.sqrt(Math.max(.0001,.439**2-len*len/4))/len
- let knee=[l.leg[0]+dx/2-dy*off,l.leg[1]+dy/2+dx*off,.132*l.s]
+ let s=l.s
+ let a=m*1.04+(s<0?Math.PI:0),p1=[bb[0]+.164*cos(a),bb[1]-.164*sin(a),.118*s]
+ let footPos=[p1[0]-.045,p1[1]+.077,p1[2]]
+ let stance=[stand[0]+.063*s,.085,stand[2]+s*.155]
+ if(fall)stance=mix(stance,[.416,.081,.485+s*.166],down)
+ let ankle=mix(footPos,stance,away)
+ if(s<0){
+  let step=lift+swing
+  ankle[1]=Math.min(1.02,ankle[1]+step*.87);ankle[0]-=.44*step
+ }
+ let thighStart=V(...l.leg).applyQuaternion(rider.quaternion).add(rider.position).toArray()
+ let dx=ankle[0]-thighStart[0],dy=ankle[1]-thighStart[1],dz=ankle[2]-thighStart[2]
+ let len=Math.hypot(dx,dy,dz),off=Math.sqrt(Math.max(.0001,.439**2-len*len/4))/Math.max(.06,Math.hypot(dx,dy))
+ let knee=mix(thighStart,ankle,.5)
+ knee[0]-=dy*off;knee[1]+=dx*off;knee[2]+=.022*s
+ if(s<0)knee=mix(knee,[pelvis[0]+.12,pelvis[1]-.405,pelvis[2]-.13],(lift+swing)**3)
+ knee=local(knee);ankle=local(ankle)
  rod(l.thigh,l.leg,knee,.075);l.knee.position.set(...knee);rod(l.shin,knee,ankle,.048)
- rod(l.sock,ankle,ankle.map((v,j)=>v*.64+knee[j]*.36),.05)
- l.pedal.position.set(...p);l.pedal.scale.set(.102,.022,.087);rod(l.crank,[bb[0],bb[1],.082*l.s],p,.014);l.shoe.position.set(p[0]-.011,p[1]+.038,p[2])
+ rod(l.sock,ankle,mix(ankle,knee,.36),.05)
+ l.pedal.position.set(...p1);l.pedal.scale.set(.102,.022,.087);rod(l.crank,[bb[0],bb[1],.082*s],p1,.014)
+ l.shoe.position.set(...ankle);l.shoe.quaternion.copy(inv);l.shoe.translateX(.034);l.shoe.translateY(-.035);l.shoe.rotateZ(-.13*(1-away))
+ let target=flat?[px,h,pz+s*.112]:[-.1,1.02,.46+s*.247]
+ if(fall){
+ let wipe=clamp(.5+.5*beat*s,0,1)
+ target=mix(target,[.053,1.067+.323*wipe,.46+s*(.067+.112*wipe)],shake)
+ target=mix(target,[-.53,.059,.47+.286*s],down)
+ }
+ let reach=fall?ease(p,.012,.175)*(1-ease(p,.705,.865)):away
+ let hand=mix(l.hand,target,reach)
+ let upper=V(...l.arm).applyQuaternion(rider.quaternion).add(rider.position).toArray()
+ let elbow=mix(upper,hand,.5)
+ let slack=Math.sqrt(Math.max(.001,.315**2-V(...upper).distanceToSquared(V(...hand))*.25))
+ elbow[0]-=slack*.75;elbow[1]-=.04;elbow[2]+=s*slack*.64
+ elbow=mix(l.elbow,local(elbow),reach);hand=local(hand)
+ rod(l.upper,l.arm,elbow,.054);l.joint.position.set(...elbow)
+ rod(l.lower,elbow,hand,.038);l.glove.position.set(...hand)
  }
 }}
 }
+function ease(v,a,b){let n=clamp((v-a)/(b-a),0,1);return n*n*(3-2*n)}
 let cycles
 let displayRes=0
-function showBike(x,ground,scale,yaw,lean,air,dist,side){
+function showBike(x,ground,scale,yaw,lean,air,dist,side,action="",p=0){
 let b=cycles[bike]
 cycles.forEach(m=>m.g.visible=m===b)
-b.rider.visible=!side;b.pose(dist)
+b.rider.visible=!side;b.pose(dist,action,p)
+if(action){
+ let w=ease(p,0,.18)*(1-ease(p,.79,1))
+ yaw+=(.21-yaw)*w;lean*=1-w
+}
 b.g.rotation.set(lean,0,air*.12,'ZXY')
 let target=side?.545:.87
 camera.position.set(-6*sin(yaw),target+(side?.88:1.58),6*cos(yaw));camera.lookAt(0,target,0)
@@ -2538,17 +2607,23 @@ screen.style.cssText='width:'+span+'px;height:'+span+'px;left:'+(cx-span/2)+'px;
 view.render(scene,camera)
 }
 function generate(s,sel){
-const rnd=n=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return Math.floor(s/4294967296*n)},shuffle=a=>{for(let i=a.length-1;i;i--){let j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
-let list=[],bag=[],seen=new Set()
+const rnd=n=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return Math.floor(s/4294967296*n)},shuffle=a=>{for(let i=a.length-1;i>0;i--){let j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+let list=[],bag=[],seen=new Set(),n=0
+let count=N/sel.length*sel.filter(i=>i<2).length
+let hard=shuffle(Array.from({length:count},(_,i)=>i<Math.round(count/5)))
 while(list.length<N){
 if(!bag.length)bag=shuffle([...sel])
 let op=bag.at(-1),a,b,v,q,max=200
-if(op===0){a=1+rnd(199);b=1+rnd(200-a);v=a+b}
-else if(op===1){a=2+rnd(199);b=1+rnd(a);v=a-b}
+if(op<2){
+ max=hard[n]?200:99
+ let total=hard[n]?100+rnd(101):2+rnd(98)
+ if(op===0){a=1+rnd(total-1);b=total-a;v=total}
+ else{a=total;b=1+rnd(a);v=a-b}
+}
 else{a=op===2?1+rnd(10):11+rnd(10);b=1+rnd(Math.min(20,Math.floor(250/a),op===2?10:20));if(rnd(2))[a,b]=[b,a];v=a*b;max=op===2?100:250}
-q=a+[' + ',' − ',' · ',' · '][op]+b;if(seen.has(q))continue;seen.add(q);bag.pop()
+q=a+[' + ',' − ',' · ',' · '][op]+b;if(seen.has(q))continue;seen.add(q);bag.pop();if(op<2)n++
 let opts=[v];while(opts.length<3){let x=v+(rnd(2)?1:-1)*[1,2,10,op<2?5:Math.min(a,b)][rnd(4)];if(x>=0&&x<=max&&!opts.includes(x))opts.push(x)}
-list.push({q,v,opts:shuffle(opts),traffic:[2.35,4.62].map(at=>({at,lane:rnd(3),id:1+rnd(4)}))})
+list.push({q,v,opts:shuffle(opts),traffic:[2.05,4.13].map(at=>({at,lane:rnd(3),id:1+rnd(4)}))})
 }return list}
 let racer='',room='',url='',deadline=0
 function invite(id){url=location.href.split('#')[0]+'#'+[selected.join(''),seed,id].join('-');let qr=qrcode(0,'M');qr.addData(url);qr.make();return qr.createSvgTag(6,24)+'<button onclick="copyLink(this)">Link kopieren</button>'}
@@ -2618,7 +2693,7 @@ mode='end';report(true)
 page('<small>'+ (role==='guest'?racer:'Ziel erreicht')+'</small><h2>'+Math.floor(meters)+' <em>Meter</em></h2><p>'+correct+' von '+N+' Toren richtig · '+passed+' von 24 Autos unfallfrei überholt</p>'+(errors.length?'<b>Zum Nachrechnen</b><p>'+errors.join(' &nbsp; • &nbsp; ')+'</p>':'<b>Alle Tore richtig!</b>')+(role==='guest'?'<p>'+(conn?.open?'Die Rangliste siehst du bei der Spielleitung.':'Verbindung zur Spielleitung verloren.')+'</p>':'<button class="hot" onclick="seed=randomSeed();race()">Noch ein Rennen</button><button onclick="mode=\'\';garage()">Rad wechseln</button><button onclick="mode=\'\';setup(0)">Themen ändern</button>')+back)
 }
 function drive(dir){if(mode!=='race')return
-if(dir)lane=Math.min(2,Math.max(0,lane+dir));else if(performance.now()/1000-jump>.8)jump=performance.now()/1000}
+if(dir)lane=Math.min(2,Math.max(0,lane+dir));else if(performance.now()/1000-jump>.8&&performance.now()/1000-impact>1.64&&performance.now()/1000-brake>1.8)jump=performance.now()/1000}
 cv.onpointerdown=e=>{e.preventDefault();drive(Math.abs(e.clientX-carX)<Math.max(35,size*.38)&&Math.abs(e.clientY-carY)<Math.max(42,size*.56)?0:e.clientX<W/2?-1:1)}
 onkeydown=e=>{if(!e.repeat&&['ArrowLeft','ArrowRight','ArrowUp',' '].includes(e.key))drive(e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0)}
 let c=ctx
@@ -2723,17 +2798,24 @@ function motion(elapsed){
  let dist=elapsed*9,rate=9
  for(let e of effects){
  let d=clamp(elapsed-e.at,0,e.len)
+ if(e.stop){
+  const ramp=.22,flat=e.len-ramp
+  let recovery=Math.max(0,d-flat)
+  dist-=9*(d-recovery*recovery/(2*ramp))
+  if(elapsed>=e.at&&d<e.len)rate=9*recovery/ramp
+  continue
+ }
  dist+=e.power*(d-d*d/(2*e.len))
  if(elapsed>=e.at)rate+=e.power*(1-d/e.len)
  }
- meters=dist;speed=rate;travel=meters/9
+ meters=Math.round(dist*1e8)/1e8;speed=Math.max(0,rate);travel=meters/9
 }
 function draw(ms){
 let t=ms/1000,dt=clamp(t-prev,0,.15);prev=t
 let run=mode==='race',u=t-start
 if(run){
 if(ms>deadline)quit.textContent='×'
-for(let s=dt;s>0;s-=.01){
+for(let s=(t-impact<1.39||t-brake<1.54)?0:dt;s>0;s-=.01){
 let step=Math.min(.01,s)
 velocity+=((lane-pos)*205-24*velocity)*step
 pos+=velocity*step
@@ -2743,19 +2825,21 @@ for(let obj of tasks[round].traffic)if(!obj.done&&u>=obj.at){
 obj.done=true
 let age=start+obj.at-jump
 if(Math.abs(pos-obj.lane)<.55&&!(age>.045&&age<.76)){
-impact=start+obj.at;effects.push({at:round*D+obj.at,power:-4.8,len:.88});obj.crash=true
+impact=start+obj.at;effects.push({at:round*D+obj.at,stop:true,len:1.64});obj.crash=true
 }else passed++
 }
-if(u>=6.55&&!graded){graded=true;let a=tasks[round],ok=a.opts[lane]===a.v
-effects.push({at:round*D+6.55,power:ok?8:-6.5,len:1.45})
-if(ok){correct++;boost=start+6.55}else{brake=start+6.55;errors.push(a.q+' = '+a.v)}
+if(u>=6.2&&!graded){graded=true;let a=tasks[round],ok=a.opts[lane]===a.v
+effects.push({at:round*D+6.2,power:ok?8:0,stop:!ok,len:ok?1.45:1.8})
+if(ok){correct++;boost=start+6.2}else{brake=start+6.2;errors.push(a.q+' = '+a.v)}
 flash=ok?'Richtig!':a.q+' = '+a.v;color=ok?'#67f9c4':'#ffc17b'}
 raceTime=round*D+clamp(u,0,D)
 motion(raceTime)
 if(Math.floor(raceTime*2)>lastSent){lastSent=Math.floor(raceTime*2);report()}
 if(u>=D){if(round===N-1){finish();run=false}else{round++;graded=false;start+=D;u=t-start}}
 }
-let turbo=run?clamp(1-(t-boost)/1.45,0,1):0,crash=run?clamp(1-(t-impact)/.88,0,1):0
+let turbo=run?clamp(1-(t-boost)/1.45,0,1):0,crash=run&&t-impact>=0&&t-impact<1.64
+let flat=run&&t-brake>=0&&t-brake<1.8,action=crash?'fall':flat?'flat':'',progress=crash?(t-impact)/1.64:flat?(t-brake)/1.8:0
+let zoom=action?ease(progress,0,.18)*(1-ease(progress,.79,1)):0
 if(!run)travel+=dt*.48
 let X=W*(run||mobile?.5:.716),Y=H*(run?.358:mobile?.52:.43),L=H-Y,R=Math.min(W*.48,H*.72)
 let bend=.73*sin(travel*.89+.92)+.27*sin(travel*1.63),turn=R*bend*(run?.71:.36)
@@ -2821,7 +2905,7 @@ let v=Math.min(14,w*.18),yy=y-w*.4-8+sin(t*12)*3
 line('#ffcd56',4,x-v,yy-v*.7,x,yy,x+v,yy-v*.7)
 }}
 if(run&&!graded&&u>=0){
-let a=tasks[round],f=clamp((u-3.85)/2.7,0,1),k=.74*project(f),r=rad(k)
+let a=tasks[round],f=clamp((u-3.5)/2.7,0,1),k=.74*project(f),r=rad(k)
 let width=Math.min(H*.39,R*.587,Math.max(Math.min(100,W*.245),r*.56)),h=width*.53
 let gap=Math.max(width*1.13,r*.666),center=clamp(axis(k),gap+width*.53,W-gap-width*.53)
 let y=Y+L*k,cy=Math.min(H*(.49-.122*(1-((t-jump-.4)/.4)**2>0?1-((t-jump-.4)/.4)**2:0))-h*.5,Math.max(H*.263+h/2,y-h*1.33))
@@ -2837,10 +2921,10 @@ box(x,cy,width-5,h-5,h*.12,active?'#542344':'#121532')
 txt(a.opts[i+1],x,cy-h*.025,h*.69)
 }}
 for(let o of [...traffic].reverse())vehicle(o,false)
-size=run?Math.min(R*.88,H*.298):Math.min(R*1.1,H*.418)
-let air=run?Math.max(0,1-((t-jump-.4)/.4)**2):0
+size=run?Math.min(R*.88,H*.298)*(1+.18*zoom):Math.min(R*1.1,H*.418)
+let air=run&&!action?Math.max(0,1-((t-jump-.4)/.4)**2):0
 let ground=Y+L*.785,lift=air*size*.48
-carX=axis(.74)+(run?pos-1:0)*R*.666;carY=ground-size*.5-lift
+carX=axis(.74)+(run?pos-1:0)*R*.666;if(action)carX=clamp(carX,size*.55,W-size*.55);carY=ground-size*.5-lift
 let tilt=run?roll+bend*.105:bend*.05
 let gallery=$('#showcase'),show=run||(!ui.classList.contains('center')&&!mode)
 screen.hidden=!(gallery||show)
@@ -2850,7 +2934,7 @@ if(gallery){
 }else if(show){
  oval(carX,ground,size*.22,size*.045,'#100d2685')
  if(turbo)glow(carX,ground,size*.38,'#28fffaaa')
- showBike(carX,ground-lift,size/1.93,run?1.39-tilt*.92:1+.15*sin(t*.76),tilt,air,run?meters:travel*6,false)
+ showBike(carX,ground-lift,size/1.93,run?1.39-tilt*.92:1+.15*sin(t*.76),tilt,air,run?meters:travel*6,false,action,progress)
 }
 for(let o of traffic)vehicle(o,true)
 if(run&&turbo>.12)for(let j=0;j<20;j++){
@@ -2864,7 +2948,7 @@ box(X,y,Math.min(W*.84,f*7.1),f*1.59,16,'#11101df5')
 txt(graded?flash:tasks[round].q+' = ?',X,y,graded?f*.77:f,graded?color:'#fff')
 txt((round+1)+' / 12',X,H*.041,Math.min(20,H*.04))
 txt(Math.floor(meters)+' m',W-55,H*.044,Math.min(20,H*.04),'#ffb96a')
-let msg=u<0?Math.ceil(-u):crash?'Kontakt!':turbo?'TURBO':t-brake<1.45?'Gebremst':''
+let msg=u<0?Math.ceil(-u):crash?(progress<.45?'Sturz!':progress<.75?'Abklopfen':'Weiter!'):turbo?'TURBO':flat?'Aufpumpen':''
 if(msg){box(X,H*.222,132,H*.056,10,'#141221');txt(msg,X,H*.222,Math.min(21,H*.04),turbo?'#65ffed':'#ffad54')}
 for(let d of [-1,1]){
 box(X+d*W*.33,H*.953,W*.27,H*.064,11,'#12101ed9')
