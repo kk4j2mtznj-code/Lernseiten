@@ -2374,6 +2374,9 @@ var qrcode = function() {
 const $=q=>document.querySelector(q),ui=$('main'),cv=$('canvas'),ctx=cv.getContext('2d'),quit=$('#exit')
 let W,H,mobile,mode='',peer,conn,group=new Map(),phase='',role='',seed,selected=[0],tasks=[],correct=0,errors=[],round=0,start=0,lane=1,pos=1,jump=-10,flash='',color='',carX,carY,size,travel=0,prev=0,graded=false,session=0
 const names=['Addition','Subtraktion','Kleines 1 · 1','Großes 1 · 1','+ bis 100 · ZE + E'],ranges=['meist unter 100, bis 200','meist unter 100, bis 200','1 bis 10','bis 250','z. B. 47 + 6'],N=12,D=8
+// The full selection determines one gate spacing for all players and topics.
+const spacing=()=>selected.includes(4)?2:1
+let factor=1
 let economy=false,slowCount=0
 function resize(){W=innerWidth;H=innerHeight;mobile=W<=780||W<=H;let d=Math.min(economy?1:1.55,devicePixelRatio,Math.sqrt(2300000/(W*H)));cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)}
 onresize=resize;resize()
@@ -2391,7 +2394,7 @@ function garage(){
 page('<small>'+ (role==='guest'?racer:'Sunset Bay')+'</small><h2>Dein Fahrrad</h2><div id="showcase"></div><div class="picks">'+models.map((m,i)=>'<button onclick="selectBike('+i+')">'+m+'</button>').join('')+'</div><p id="spec"></p><button class="hot" onclick="intro()">Weiter</button>'+back)
 selectBike(bike)}
 function selectBike(i){bike=i;document.querySelectorAll('.picks button').forEach((a,j)=>a.setAttribute('aria-pressed',j===i));$('#spec').textContent=descriptions[i]}
-function intro(){page('<small>'+models[bike]+' · '+(role==='guest'?racer:'Solorennen')+'</small><h2>So fährst du</h2><p>'+topics()+'</p><p><b>← &nbsp; →</b> &nbsp; Tippe links oder rechts, um eine Spur zu wechseln. Weiche den Autos aus oder tippe zum Springen auf dein Rad.</p><p><b>12 Tore · 96 Sekunden</b><br>Richtiges Tor? Du wirst schneller. Falsches Tor? Du hältst an und pumpst den Reifen auf. Nach einem Sturz steigst du automatisch wieder auf. Wer fährt die meisten Meter?</p>'+(role==='guest'?'<p id="status">Bereit. Die Spielleitung startet das Rennen.</p>':'<button class="hot" onclick="race()">Rennen starten</button><button onclick="garage()">Rad wechseln</button>')+back)
+function intro(){page('<small>'+models[bike]+' · '+(role==='guest'?racer:'Solorennen')+'</small><h2>So fährst du</h2><p>'+topics()+'</p><p><b>← &nbsp; →</b> &nbsp; Tippe links oder rechts, um eine Spur zu wechseln. Weiche den Autos aus oder tippe zum Springen auf dein Rad.</p><p><b>12 Tore · '+(N*D*spacing())+' Sekunden · alle '+(D*spacing())+' s ein Tor</b><br>Richtiges Tor? Du wirst schneller. Falsches Tor? Du hältst an und pumpst den Reifen auf. Nach einem Sturz steigst du automatisch wieder auf. Wer fährt die meisten Meter?</p>'+(role==='guest'?'<p id="status">Bereit. Die Spielleitung startet das Rennen.</p>':'<button class="hot" onclick="race()">Rennen starten</button><button onclick="garage()">Rad wechseln</button>')+back)
 if(role==='guest'&&conn?.open)conn.send({type:'ready',bike})}
 const T=THREE,V=(...a)=>new T.Vector3(...a),up=V(0,1,0)
 let view
@@ -2785,7 +2788,7 @@ let name=['Fuchs','Luchs','Falke','Wolf','Dachs','Biber','Puma','Otter','Adler',
 group.set(c,{name,score:0,n:0,ok:0,ready:false});c.send({type:'hello',name});board()
 })
 c.on('data',d=>{let a=group.get(c);if(a&&phase==='lobby'&&d?.type==='ready'){a.ready=true;board();return}
-if(!a||phase!=='running'||!d||![d.n,d.score,d.ok].every(Number.isInteger)||d.n<a.n||d.n>N||d.ok<0||d.ok>d.n||d.score<a.score||d.score>1300||a.done)return
+if(!a||phase!=='running'||!d||![d.n,d.score,d.ok].every(Number.isInteger)||d.n<a.n||d.n>N||d.ok<0||d.ok>d.n||d.score<a.score||d.score>1300*spacing()||a.done)return
 Object.assign(a,{n:d.n,score:d.score,ok:d.ok,done:d.n===N&&!!d.done});board()})
 c.on('close',()=>{if(!group.has(c))return;if(phase==='lobby')group.delete(c);else group.get(c).offline=true;board()})
 })
@@ -2815,7 +2818,7 @@ conn.on('close',()=>{if(token===session)lost()})
 setTimeout(()=>{if(token===session&&!ready)lost()},10000)
 },lost)}
 function report(done=false){if(role==='guest'&&conn?.open)conn.send({n:round+Number(graded),score:Math.floor(meters),ok:correct,done})}
-function race(){deadline=0;
+function race(){deadline=0;factor=spacing();
 ui.innerHTML='';quit.hidden=false;quit.textContent='×';quit.setAttribute('aria-label','Rennen verlassen')
 mode='race';tasks=generate(seed,selected);meters=speed=0;lastSent=-1;raceTime=0;effects=[];brake=-10;round=correct=passed=velocity=roll=travel=0;impact=boost=-10;errors=[];pos=lane=1;graded=false;jump=-10;start=performance.now()/1000+3
 }
@@ -2825,7 +2828,7 @@ mode='end';report(true)
 page('<small>'+ (role==='guest'?racer:'Ziel erreicht')+'</small><h2>'+Math.floor(meters)+' <em>Meter</em></h2><p>'+correct+' von '+N+' Toren richtig · '+passed+' von 24 Autos unfallfrei überholt</p>'+(errors.length?'<b>Zum Nachrechnen</b><p>'+errors.join(' &nbsp; • &nbsp; ')+'</p>':'<b>Alle Tore richtig!</b>')+(role==='guest'?'<p>'+(conn?.open?'Die Rangliste siehst du bei der Spielleitung.':'Verbindung zur Spielleitung verloren.')+'</p>':'<button class="hot" onclick="seed=randomSeed();race()">Noch ein Rennen</button><button onclick="mode=\'\';garage()">Rad wechseln</button><button onclick="mode=\'\';setup(0)">Themen ändern</button>')+back)
 }
 function drive(dir){if(mode!=='race')return
-if(dir)lane=Math.min(2,Math.max(0,lane+dir));else if(performance.now()/1000-jump>.8&&performance.now()/1000-impact>1.64&&performance.now()/1000-brake>1.8)jump=performance.now()/1000}
+if(dir)lane=Math.min(2,Math.max(0,lane+dir));else if(performance.now()/1000-jump>.8&&((performance.now()/1000-impact)/factor)>1.64&&((performance.now()/1000-brake)/factor)>1.8)jump=performance.now()/1000}
 cv.onpointerdown=e=>{e.preventDefault();drive(Math.abs(e.clientX-carX)<Math.max(35,size*.38)&&Math.abs(e.clientY-carY)<Math.max(42,size*.56)?0:e.clientX<W/2?-1:1)}
 onkeydown=e=>{if(!e.repeat&&['ArrowLeft','ArrowRight','ArrowUp',' '].includes(e.key))drive(e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0)}
 let c=ctx
@@ -3058,11 +3061,11 @@ function motion(elapsed){
  dist+=e.power*(d-d*d/(2*e.len))
  if(elapsed>=e.at)rate+=e.power*(1-d/e.len)
  }
- meters=Math.round(dist*1e8)/1e8;speed=Math.max(0,rate);travel=meters/9
+ meters=Math.round(dist*factor*1e8)/1e8;speed=Math.max(0,rate);travel=meters/9
 }
 function draw(ms){
 let t=ms/1000,dt=clamp(t-prev,0,.15);prev=t
-let run=mode==='race',u=t-start
+let run=mode==='race',u=t<start?t-start:(t-start)/factor
 // Only reduce graphics cost after sustained slow rendering. Physics stays time-based.
 if(!economy&&run&&!document.hidden&&dt>0&&dt<.15){
  slowCount=Math.max(0,slowCount+(dt>.037?1:-.5))
@@ -3070,7 +3073,7 @@ if(!economy&&run&&!document.hidden&&dt>0&&dt<.15){
 }
 if(run){
 if(ms>deadline)quit.textContent='×'
-for(let s=(t-impact<1.39||t-brake<1.54)?0:dt;s>0;s-=.01){
+for(let s=(((t-impact)/factor)<1.39||((t-brake)/factor)<1.54)?0:dt;s>0;s-=.01){
 let step=Math.min(.01,s)
 velocity+=((lane-pos)*205-24*velocity)*step
 pos+=velocity*step
@@ -3078,22 +3081,22 @@ pos+=velocity*step
 roll+=(clamp(velocity*.042,-.29,.29)-roll)*Math.min(1,dt*12)
 for(let obj of tasks[round].traffic)if(!obj.done&&u>=obj.at){
 obj.done=true
-let age=start+obj.at-jump
+let age=start+obj.at*factor-jump
 if(Math.abs(pos-obj.lane)<.55&&!(age>.045&&age<.76)){
-impact=start+obj.at;effects.push({at:round*D+obj.at,stop:true,len:1.64});obj.crash=true
+impact=start+obj.at*factor;effects.push({at:round*D+obj.at,stop:true,len:1.64});obj.crash=true
 }else passed++
 }
 if(u>=6.2&&!graded){graded=true;let a=tasks[round],ok=a.opts[lane]===a.v
 effects.push({at:round*D+6.2,power:ok?8:0,stop:!ok,len:ok?1.45:1.8})
-if(ok){correct++;boost=start+6.2}else{brake=start+6.2;errors.push(a.q+' = '+a.v)}
+if(ok){correct++;boost=start+6.2*factor}else{brake=start+6.2*factor;errors.push(a.q+' = '+a.v)}
 flash=ok?'Richtig!':a.q+' = '+a.v;color=ok?'#67f9c4':'#ffc17b'}
 raceTime=round*D+clamp(u,0,D)
 motion(raceTime)
-if(Math.floor(raceTime*2)>lastSent){lastSent=Math.floor(raceTime*2);report()}
-if(u>=D){if(round===N-1){finish();run=false}else{round++;graded=false;start+=D;u=t-start}}
+if(Math.floor(raceTime*factor*2)>lastSent){lastSent=Math.floor(raceTime*factor*2);report()}
+if(u>=D){if(round===N-1){finish();run=false}else{round++;graded=false;start+=D*factor;u=(t-start)/factor}}
 }
-let turbo=run?clamp(1-(t-boost)/1.45,0,1):0,crash=run&&t-impact>=0&&t-impact<1.64
-let flat=run&&t-brake>=0&&t-brake<1.8,action=crash?'fall':flat?'flat':'',progress=crash?(t-impact)/1.64:flat?(t-brake)/1.8:0
+let turbo=run?clamp(1-(((t-boost)/factor))/1.45,0,1):0,crash=run&&((t-impact)/factor)>=0&&((t-impact)/factor)<1.64
+let flat=run&&((t-brake)/factor)>=0&&((t-brake)/factor)<1.8,action=crash?'fall':flat?'flat':'',progress=crash?(((t-impact)/factor))/1.64:flat?(((t-brake)/factor))/1.8:0
 let zoom=action?ease(progress,0,.18)*(1-ease(progress,.79,1)):0
 if(!run)travel+=dt*.48
 let X=W*(run||mobile?.5:.716),Y=H*(run?.358:mobile?.52:.43),L=H-Y,R=Math.min(W*.48,H*.72)
