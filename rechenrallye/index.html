@@ -2373,7 +2373,7 @@ var qrcode = function() {
 <script>
 const $=q=>document.querySelector(q),ui=$('main'),cv=$('canvas'),ctx=cv.getContext('2d'),quit=$('#exit')
 let W,H,mobile,mode='',peer,conn,group=new Map(),phase='',role='',seed,selected=[0],tasks=[],correct=0,errors=[],round=0,start=0,lane=1,pos=1,jump=-10,flash='',color='',carX,carY,size,travel=0,prev=0,graded=false,session=0
-const names=['Addition','Subtraktion','Kleines 1 · 1','Großes 1 · 1'],ranges=['meist unter 100, bis 200','meist unter 100, bis 200','1 bis 10','bis 250'],N=12,D=8
+const names=['Addition','Subtraktion','Kleines 1 · 1','Großes 1 · 1','+ bis 100 · ZE + E'],ranges=['meist unter 100, bis 200','meist unter 100, bis 200','1 bis 10','bis 250','z. B. 47 + 6'],N=12,D=8
 let economy=false,slowCount=0
 function resize(){W=innerWidth;H=innerHeight;mobile=W<=780||W<=H;let d=Math.min(economy?1:1.55,devicePixelRatio,Math.sqrt(2300000/(W*H)));cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)}
 onresize=resize;resize()
@@ -2733,6 +2733,7 @@ view.render(scene,camera)
 function generate(s,sel){
 const rnd=n=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return Math.floor(s/4294967296*n)},shuffle=a=>{for(let i=a.length-1;i>0;i--){let j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 let list=[],bag=[],seen=new Set(),n=0
+let ze=sel.includes(4)?shuffle(Array.from({length:Math.ceil(N/sel.length)},(_,i)=>i%2===0)):[]
 let count=N/sel.length*sel.filter(i=>i<2).length
 let hard=shuffle(Array.from({length:count},(_,i)=>i<Math.round(count/5)))
 while(list.length<N){
@@ -2744,9 +2745,16 @@ if(op<2){
  if(op===0){a=1+rnd(total-1);b=total-a;v=total}
  else{a=total;b=1+rnd(a);v=a-b}
 }
+else if(op===4){
+ max=100
+ const carry=ze.at(-1),ones=1+rnd(carry?9:8)
+ a=10*(1+rnd(9))+ones
+ b=carry?10-ones+(a<90?rnd(ones):0):1+rnd(9-ones)
+ v=a+b
+}
 else{a=op===2?1+rnd(10):11+rnd(10);b=1+rnd(Math.min(20,Math.floor(250/a),op===2?10:20));if(rnd(2))[a,b]=[b,a];v=a*b;max=op===2?100:250}
-q=a+[' + ',' − ',' · ',' · '][op]+b;if(seen.has(q))continue;seen.add(q);bag.pop();if(op<2)n++
-let opts=[v];while(opts.length<3){let x=v+(rnd(2)?1:-1)*[1,2,10,op<2?5:Math.min(a,b)][rnd(4)];if(x>=0&&x<=max&&!opts.includes(x))opts.push(x)}
+q=a+[' + ',' − ',' · ',' · ',' + '][op]+b;if(seen.has(q))continue;seen.add(q);bag.pop();if(op===4)ze.pop();if(op<2)n++
+let opts=[v];while(opts.length<3){let x=v+(rnd(2)?1:-1)*[1,2,10,(op<2||op===4)?5:Math.min(a,b)][rnd(4)];if(x>=0&&x<=max&&!opts.includes(x))opts.push(x)}
 list.push({q,v,opts:shuffle(opts),traffic:[2.05,4.13].map(at=>({at,lane:rnd(3),id:1+rnd(4)}))})
 }return list}
 let racer='',room='',url='',deadline=0
@@ -3211,6 +3219,6 @@ rect(0,H-4,W*(round+clamp(u/D,0,1))/N,4,'#ff8752')
 }
 requestAnimationFrame(draw)}
 cycles=models.map((_,i)=>buildBike(i));let hash=location.hash.slice(1)
-if(/^(?![0-3]*([0-3])[0-3]*\1)[0-3]{1,4}-\d{1,10}-(solo|pass[a-z0-9]+)$/.test(hash))join(hash.split('-'));else home()
+if(/^(?![0-4]*([0-4])[0-4]*\1)[0-4]{1,5}-\d{1,10}-(solo|pass[a-z0-9]+)$/.test(hash))join(hash.split('-'));else home()
 requestAnimationFrame(draw)
 </script></body></html>
